@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import LoginPage from '@/components/auth/LoginPage';
 import OnboardingFlow from '@/components/OnboardingFlow';
+import MiddlewareOnboarding from '@/components/onboarding2/MiddlewareOnboarding';
 import Dashboard from '@/components/Dashboard';
 import SubscribeGate from '@/components/subscription/SubscribeGate';
 import { markSkipAgentWelcome } from '@/lib/funnel';
@@ -69,6 +70,11 @@ const Index = () => {
     staleTime: 0,
     refetchOnWindowFocus: true,
   });
+
+  // Dev-only walkthrough of the middleware story. Production builds never take this branch.
+  if (import.meta.env.DEV && new URLSearchParams(window.location.search).get('preview') === 'middleware-onboarding') {
+    return <MiddlewareOnboarding preview onComplete={() => undefined} />;
+  }
 
   if (loading || checkingAccess) {
     return (

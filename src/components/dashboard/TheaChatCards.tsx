@@ -8,6 +8,7 @@ import { U } from '@/components/unwrapt2/theme';
 import { formatOccasionDate } from '@/lib/dateUtils';
 import { formatGiftTimingLine, formatHeldFundsStatus, giftOrderTiming, type GiftOrderTiming } from '@/lib/giftTiming';
 import { TOP_UP_AMOUNTS, topUpFor } from '@/lib/wallet';
+import { externalStoreUrl, WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 import { SERVICE_FEE, withServiceFee } from '@/lib/pricing';
 import { shippingLabel } from '@/lib/goodyShipping';
 
@@ -122,7 +123,8 @@ const useShippingEstimate = (product: ChatProduct | null, shipTo?: ShipTo | null
       if (error || !data?.success || typeof data.totalCost !== 'number') return null;
       return Math.max(0, Math.round((data.totalCost - product!.price - SERVICE_FEE) * 100) / 100);
     },
-    enabled: enabled && !!product && !!shipTo && product.price > 0,
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+    enabled: WALLET_CHECKOUT_ENABLED && enabled && !!product && !!shipTo && product.price > 0,
     staleTime: 10 * 60 * 1000,
     retry: 0,
   });
@@ -552,6 +554,18 @@ export const WalletTopUpCard: React.FC<{
   onUseBalance: () => Promise<boolean>;
 }> = ({ module: mod, stage, disabled, onTopUp, onUseBalance }) => {
   const first = mod.recipientName.split(' ')[0] || mod.recipientName;
+  // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+  if (!WALLET_CHECKOUT_ENABLED) {
+    return (
+      <section className="mt-2 rounded-[18px] border bg-white p-3.5" style={{ borderColor: '#DED2C1' }} aria-label="Shop this gift">
+        <p className="text-[14px] font-semibold leading-5 text-[#2A2520]">Shop {mod.giftTitle} for {first}</p>
+        <p className="mt-1 text-[12.5px] leading-5 text-[#5A5147]">Unwrapt doesn’t hold funds or place the order. The link opens the store.</p>
+        <a href={externalStoreUrl(mod.giftTitle)} target="_blank" rel="noopener noreferrer" className="u-press mt-2 flex min-h-11 w-full items-center justify-center rounded-[12px] text-[13px] font-semibold" style={{ background: U.ink, color: U.buttonText }}>
+          Shop on Amazon
+        </a>
+      </section>
+    );
+  }
   const reservedApplied = Math.max(0, Number(mod.reservedApplied) || 0);
   // Prior hold for this gift (e.g. after a swap) covers part or all of the new price.
   const shortfall = Math.max(0, Math.round((mod.needed - mod.available - reservedApplied) * 100) / 100);

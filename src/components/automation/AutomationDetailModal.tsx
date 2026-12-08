@@ -20,6 +20,7 @@ import {
 import { format, parseISO } from 'date-fns';
 import { formatHeldFundsStatus, giftOrderTiming } from '@/lib/giftTiming';
 import { assessReservation } from '@/lib/reservedFunds';
+import { externalStoreUrl, WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 import { getNextOccurrence } from '@/lib/dateUtils';
 import { cleanName } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
@@ -100,6 +101,8 @@ export const AutomationDetailModal: React.FC<AutomationDetailModalProps> = ({
     : null;
 
   const handleOrderNow = async () => {
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+    if (!WALLET_CHECKOUT_ENABLED) return;
     if (!automatedGift) {
       toast.error('No automated gift found');
       return;
@@ -263,7 +266,9 @@ export const AutomationDetailModal: React.FC<AutomationDetailModalProps> = ({
           {/* Cost & Action */}
           <div className="flex items-center justify-between pt-2 gap-3">
             <div className="text-sm text-[#1A1A1A]/70">
-              {holdLine ? (
+              {!WALLET_CHECKOUT_ENABLED ? (
+                <span>Saved as a reminder. Buy it from the store when you want.</span>
+              ) : holdLine ? (
                 <span>{holdLine}. Nothing new will be charged.</span>
               ) : assessment.shortfall > 0 ? (
                 <span>${assessment.shortfall.toFixed(2)} more is needed before this can be ordered.</span>
@@ -271,7 +276,7 @@ export const AutomationDetailModal: React.FC<AutomationDetailModalProps> = ({
                 <span>Order uses the wallet hold when one is set aside.</span>
               )}
             </div>
-            {isReady && (
+            {WALLET_CHECKOUT_ENABLED && isReady && (
               <Button
                 onClick={handleOrderNow}
                 disabled={isOrdering || !canOrderNow}
@@ -286,6 +291,11 @@ export const AutomationDetailModal: React.FC<AutomationDetailModalProps> = ({
                   </>
                 )}
               </Button>
+            )}
+            {!WALLET_CHECKOUT_ENABLED && (
+              <a href={externalStoreUrl('gift')} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-md bg-[#2A2520] px-3 py-2 text-sm font-semibold text-white">
+                Shop this gift
+              </a>
             )}
           </div>
         </div>

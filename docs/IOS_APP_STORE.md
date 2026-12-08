@@ -78,12 +78,13 @@ Privacy policy URL: use your live policy (e.g. `https://unwrapt.io/privacy`).
 ## Review notes (paste into App Store Connect)
 
 ```
-Unwrapt helps users remember occasions and schedule thoughtful gifts.
+Unwrapt is a gifting concierge. It does not hold money or check out for the user.
 
 Login: Sign in with Google (demo account available on request).
-Subscription: VIP is an auto-renewable IAP (unwrapt_vip_monthly) via RevenueCat/StoreKit.
-Physical gifts: When a user pays to ship a physical gift, checkout uses Stripe (physical goods). Digital VIP membership is IAP-only in the iOS app.
-Calendar: Optional Google Calendar connect imports birthdays/anniversaries.
+Subscription: VIP is an auto-renewable IAP (unwrapt_vip_monthly, $4.99/month, entitlement vip) via RevenueCat/StoreKit. Digital membership is IAP-only in the iOS app.
+Gifts: Curated ideas link out to stores such as Amazon. Unwrapt does not place the order or store a gift balance.
+Calendar: Optional. Reads birthdays and anniversaries. Nothing in the calendar is changed.
+Contacts: Optional on iOS, to find birthdays. Contacts are not changed or sold.
 ```
 
 ## Screenshots
@@ -100,8 +101,8 @@ Capture on iPhone 15 Pro Max (6.7") and iPhone 14/15 (6.1"):
 
 | Surface | Billing |
 | --- | --- |
-| iOS VIP membership | Apple IAP |
-| Web VIP membership | Stripe |
-| Gift wallet / physical Goody orders | Stripe (both) |
+| iOS VIP membership | Apple IAP (`unwrapt_vip_monthly`, entitlement `vip`) |
+| Web VIP membership | Stripe (`VIP_MONTHLY_AMOUNT_LABEL` in `src/lib/stripe.ts`, currently $4.99) |
+| Gift wallet / Goody checkout | Disabled for this launch (`WALLET_CHECKOUT_ENABLED` in `src/lib/middlewareLaunch.ts`) |
 
-Both paths set `profiles.subscription_tier = 'vip'`.
+Both VIP paths set `profiles.subscription_tier = 'vip'`. Gift picks open an external store. No affiliate tag is configured.

@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import GiftDetailsModal from './GiftDetailsModal';
 import RecipientSelectionModal from './RecipientSelectionModal';
 import ScheduleGiftModal from './ScheduleGiftModal';
+import { externalStoreUrl, WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 
 const UpcomingGiftsManager = () => {
   const { user } = useAuth();
@@ -108,6 +109,12 @@ const UpcomingGiftsManager = () => {
 
   // Extract payment logic into a separate function
   const processPayment = async (gift: any) => {
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+    if (!WALLET_CHECKOUT_ENABLED) {
+      window.open(externalStoreUrl(gift?.gift_type || 'gift'), '_blank', 'noopener,noreferrer');
+      setPayingForGift(null);
+      return;
+    }
     const recipient = gift.recipients;
     
     setPayingForGift(gift.id);
@@ -282,7 +289,7 @@ const UpcomingGiftsManager = () => {
                         className="bg-green-600 hover:bg-green-700"
                       >
                         <CreditCard className="h-4 w-4 mr-2" />
-                        Pay Now
+                        {WALLET_CHECKOUT_ENABLED ? 'Pay Now' : 'Shop'}
                       </Button>
                       <Button 
                         variant="outline" 

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
+import { WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 import { useToast } from '@/components/ui/use-toast';
 import { 
   TestTube2, 
@@ -106,6 +107,8 @@ const ProductionTestDashboard = () => {
 
   // Test goody-order function directly
   const testGoodyOrderDirect = async () => {
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+    if (!WALLET_CHECKOUT_ENABLED) return;
     setIsRunningTests(true);
 
     try {
@@ -156,6 +159,8 @@ const ProductionTestDashboard = () => {
 
   // Test create-gift-payment with dummy data
   const testCreateGiftPayment = async () => {
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+    if (!WALLET_CHECKOUT_ENABLED) return;
     setIsRunningTests(true);
     
     try {
@@ -250,6 +255,8 @@ const ProductionTestDashboard = () => {
 
   // Test process-gift-fulfillment directly (skip create-test-data)
   const testProcessGiftFulfillmentDirect = async () => {
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+    if (!WALLET_CHECKOUT_ENABLED) return;
     setIsRunningTests(true);
     
     try {
@@ -299,6 +306,8 @@ const ProductionTestDashboard = () => {
 
   // Updated Full Flow test with simplified approach and better error handling
   const testPaymentFulfillmentFlow = async () => {
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+    if (!WALLET_CHECKOUT_ENABLED) return;
     setIsRunningTests(true);
     
     try {

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
+import { WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 import { toast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 
@@ -26,6 +27,8 @@ export const AddFundsModal = ({ isOpen, onClose, currentBalance }: AddFundsModal
   const estimatedGifts = amount ? Math.floor(amount / AVG_GIFT_COST) : 0;
 
   const handleAddFunds = async () => {
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+    if (!WALLET_CHECKOUT_ENABLED) return;
     if (!amount || amount < 10) {
       toast({
         title: 'Invalid Amount',

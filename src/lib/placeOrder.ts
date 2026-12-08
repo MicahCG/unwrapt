@@ -3,6 +3,7 @@
 // Goody. The pure part (turning its reply into words) is separate so it can be tested.
 import { supabase } from '@/integrations/supabase/client';
 import { notifyWalletChanged } from '@/lib/wallet';
+import { WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 
 export type PlaceOrderReply = {
   success?: boolean;
@@ -45,6 +46,13 @@ export const describeOrderResult = (
 };
 
 export const placeGiftOrderNow = async (scheduledGiftId: string, recipientName: string): Promise<PlaceOrderOutcome> => {
+  // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+  if (!WALLET_CHECKOUT_ENABLED) {
+    return {
+      ok: false,
+      message: `Unwrapt doesn’t place orders. Shop a gift for ${firstName(recipientName)} at the store instead.`,
+    };
+  }
   const { data, error } = await supabase.functions.invoke('process-gift-fulfillment', {
     body: { scheduledGiftId, manualTrigger: true },
   });

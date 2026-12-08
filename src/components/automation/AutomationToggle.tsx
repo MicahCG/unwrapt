@@ -2,6 +2,7 @@ import React from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { CheckCircle2, AlertCircle, ChevronRight, Package, CreditCard, Wallet, Clock } from 'lucide-react';
+import { WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 
 interface AutomationToggleProps {
   recipientId: string;
@@ -77,9 +78,9 @@ export const AutomationToggle: React.FC<AutomationToggleProps> = ({
       };
     }
 
-    // Check wallet balance (critical - user needs to add funds)
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
     const cost = scheduledGift?.estimated_cost || estimatedCost;
-    if (walletBalance < cost) {
+    if (WALLET_CHECKOUT_ENABLED && walletBalance < cost) {
       const shortfall = cost - walletBalance;
       return {
         type: 'error',

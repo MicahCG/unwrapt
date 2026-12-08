@@ -1,6 +1,8 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.0";
 
+import { phase2Block } from "../_shared/phase2Wallet.ts";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -35,6 +37,9 @@ serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
+  // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+  const blocked = phase2Block(corsHeaders, "Gift confirmation checkout is disabled for the middleware launch.");
+  if (blocked) return blocked;
 
   try {
     const supabaseClient = createClient(

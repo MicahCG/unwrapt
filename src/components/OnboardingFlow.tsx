@@ -1,5 +1,7 @@
 import React from 'react';
-import AgentOnboardingFlow from '@/components/onboarding2/AgentOnboardingFlow';
+import MiddlewareOnboarding from '@/components/onboarding2/MiddlewareOnboarding';
+// PHASE-2 previous agent onboarding (intel chat, gacha, combined paywall) remains in
+// AgentOnboardingFlow.tsx for reference. Middleware launch uses the story below.
 
 interface OnboardingFlowProps {
   /** Invoked after onboarding completes (recipients created). */
@@ -7,12 +9,11 @@ interface OnboardingFlowProps {
 }
 
 /**
- * Unwrapt 2.0  -  agent-first onboarding. Flow: welcome (optional) → connect →
- * people → Thea intel → gift proof → inbox. Budget/autopilot deferred until
- * post-subscribe gift configuration.
+ * Middleware launch onboarding: connect calendar, then Thea's story, then VIP.
+ * The previous intel / gacha flow stays in AgentOnboardingFlow.tsx.
  */
 const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onBack }) => {
-  return <AgentOnboardingFlow onComplete={onBack} />;
+  return <MiddlewareOnboarding onComplete={onBack} />;
 };
 
 export default OnboardingFlow;

@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Beaker, Plus, Database, Zap } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 import { toast } from '@/hooks/use-toast';
 import { useAuth } from '@/components/auth/AuthProvider';
 
@@ -19,7 +20,8 @@ export const TestWalletControls = ({ onBalanceUpdated, currentBalance = 0 }: Tes
   // Only show in development or localhost
   const isDev = import.meta.env.DEV || window.location.hostname === 'localhost';
 
-  if (!isDev) return null;
+  // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+  if (!isDev || !WALLET_CHECKOUT_ENABLED) return null;
 
   const addTestFunds = async (amount: number) => {
     if (!user?.id) {
@@ -87,6 +89,9 @@ export const TestWalletControls = ({ onBalanceUpdated, currentBalance = 0 }: Tes
   };
 
   const triggerAutomationLifecycle = async () => {
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+    // Never POST an empty body to process-automation-lifecycle.
+    if (!WALLET_CHECKOUT_ENABLED) return;
     if (!user?.id) {
       toast({
         title: 'Error',

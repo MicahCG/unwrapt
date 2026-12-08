@@ -4,6 +4,7 @@ import { shouldAutoOrderGift, isGiftPlaceByReached, todayIsoLocal, type AutoOrde
 import { restoreLatestWalletCharge } from "../_shared/executeReservedCharge.ts";
 import { isAlreadyOrdered } from "../_shared/giftOrderState.ts";
 import { checkGoodyBalanceAndAlert, goodyBalanceCredentials, thresholdUsd } from "../_shared/goodyBalance.ts";
+import { phase2Block } from "../_shared/phase2Wallet.ts";
 
 const SERVICE_FEE = 0; // No service fee
 // Address chase still starts a few days before the default place-by. Ordering itself uses place-by
@@ -39,6 +40,17 @@ const fetchGoodyProduct = async (productId: string): Promise<GoodyProductLookup 
 // editor invokes it - production behavior is unchanged.
 if (import.meta.main) {
 serve(async (req) => {
+  // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+  // Do not run the ordering body. Callers must not send an empty POST either.
+  const blocked = phase2Block(
+    {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    },
+    "Automation ordering is disabled for the middleware launch.",
+  );
+  if (blocked) return blocked;
+
   try {
     console.log("🤖 Starting automation lifecycle processing");
 
