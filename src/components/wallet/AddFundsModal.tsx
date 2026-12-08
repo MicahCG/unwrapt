@@ -27,7 +27,7 @@ export const AddFundsModal = ({ isOpen, onClose, currentBalance }: AddFundsModal
   const estimatedGifts = amount ? Math.floor(amount / AVG_GIFT_COST) : 0;
 
   const handleAddFunds = async () => {
-    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
     if (!WALLET_CHECKOUT_ENABLED) return;
     if (!amount || amount < 10) {
       toast({

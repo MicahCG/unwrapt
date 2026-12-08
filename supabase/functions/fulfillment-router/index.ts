@@ -74,7 +74,7 @@ Deno.serve(async (req: Request) => {
   const cors = handleCors(req);
   if (cors) return cors;
   if (req.method !== "POST") return fail("Method not allowed", 405);
-  // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+  // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
   const blocked = phase2Block(corsHeaders, "Fulfillment checkout is disabled for the middleware launch.");
   if (blocked) return blocked;
 

@@ -24,7 +24,7 @@ export async function resumeGiftPayment(
   recipient: Pick<RecipientRecord, 'name' | 'street' | 'city' | 'state' | 'zip_code' | 'country'>
 ): Promise<string> {
   if (!gift.id) throw new Error('Gift is missing an id');
-  // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+  // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
   if (!WALLET_CHECKOUT_ENABLED) {
     throw new Error('Gift checkout is disabled. Open the gift at the store instead.');
   }

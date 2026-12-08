@@ -246,7 +246,7 @@ serve(async (req) => {
           console.log(`🔗 Calling fulfillment function via Supabase client`);
           
           // Use Supabase function invocation instead of direct HTTP call
-          // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+          // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
           if (!WALLET_CHECKOUT_ENABLED) console.log("PHASE-2: skipped process-gift-fulfillment");
           const fulfillmentResult = !WALLET_CHECKOUT_ENABLED
             ? { error: undefined, data: { success: true as boolean, error: undefined as string | undefined } }

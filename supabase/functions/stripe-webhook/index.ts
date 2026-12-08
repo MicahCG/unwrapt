@@ -44,7 +44,7 @@ serve(async (req) => {
         
         // Handle gift payment
         if (transactionType === "gift_payment") {
-          // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+          // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
           if (!WALLET_CHECKOUT_ENABLED) {
             console.log("PHASE-2: skipping gift payment fulfillment");
             break;
@@ -136,7 +136,7 @@ serve(async (req) => {
 
         // Handle wallet deposit
         if (transactionType === "wallet_deposit") {
-          // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+          // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
           if (!WALLET_CHECKOUT_ENABLED) {
             console.log("PHASE-2: skipping wallet deposit");
             break;

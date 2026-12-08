@@ -109,7 +109,7 @@ const UpcomingGiftsManager = () => {
 
   // Extract payment logic into a separate function
   const processPayment = async (gift: any) => {
-    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
     if (!WALLET_CHECKOUT_ENABLED) {
       window.open(externalStoreUrl(gift?.gift_type || 'gift'), '_blank', 'noopener,noreferrer');
       setPayingForGift(null);

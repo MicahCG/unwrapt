@@ -1,5 +1,5 @@
 /**
- * PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+ * PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
  * Original handlers stay in each function below the guard. No tables are dropped.
  */
 export const WALLET_CHECKOUT_ENABLED = false;

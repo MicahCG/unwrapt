@@ -40,7 +40,7 @@ const AccountMenu: React.FC<AccountMenuProps> = ({
   // Bumped when a hold or top-up happens elsewhere, or the tab comes back to the foreground: the total balance
   // doesn't change when funds are only reserved, so without this the pill kept showing a stale amount.
   const [refreshTick, setRefreshTick] = useState(0);
-  // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+  // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
   const hasWallet = WALLET_CHECKOUT_ENABLED && tier === 'vip' && walletBalance != null;
   const close = (then: () => void) => () => {
     setOpen(false);
@@ -124,7 +124,7 @@ const AccountMenu: React.FC<AccountMenuProps> = ({
         <p className="text-[15px] font-semibold" style={{ color: U.ink }}>{displayName}</p>
         <p className="text-[12px]" style={{ color: U.muted }}>{planLabel} membership</p>
 
-        {/* PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR. */}
+        {/* PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120. */}
         {WALLET_CHECKOUT_ENABLED ? (
         <div className="mt-3 rounded-[14px] p-3" style={{ background: U.chip }}>
           <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.12em]" style={{ color: U.textSecondary }}>

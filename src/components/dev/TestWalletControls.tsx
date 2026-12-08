@@ -20,7 +20,7 @@ export const TestWalletControls = ({ onBalanceUpdated, currentBalance = 0 }: Tes
   // Only show in development or localhost
   const isDev = import.meta.env.DEV || window.location.hostname === 'localhost';
 
-  // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+  // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
   if (!isDev || !WALLET_CHECKOUT_ENABLED) return null;
 
   const addTestFunds = async (amount: number) => {
@@ -89,7 +89,7 @@ export const TestWalletControls = ({ onBalanceUpdated, currentBalance = 0 }: Tes
   };
 
   const triggerAutomationLifecycle = async () => {
-    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
     // Never POST an empty body to process-automation-lifecycle.
     if (!WALLET_CHECKOUT_ENABLED) return;
     if (!user?.id) {

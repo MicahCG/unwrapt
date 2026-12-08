@@ -180,7 +180,7 @@ const ScheduleGiftModal: React.FC<ScheduleGiftModalProps> = ({ recipient, isOpen
       if (error || !data?.success || typeof data.totalCost !== 'number') return null;
       return data.totalCost as number;
     },
-    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
     enabled: WALLET_CHECKOUT_ENABLED && isOpen && isVip && !!product && price > 0 && addressComplete,
     staleTime: 5 * 60 * 1000,
     retry: 0,
@@ -291,7 +291,7 @@ const ScheduleGiftModal: React.FC<ScheduleGiftModalProps> = ({ recipient, isOpen
       const markSuccess = () =>
         sessionStorage.setItem('giftScheduledSuccess', JSON.stringify({ recipientId: recipient.id, timestamp: Date.now() }));
 
-      // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+      // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
       if (!WALLET_CHECKOUT_ENABLED) {
         markSuccess();
         invalidate();
@@ -651,7 +651,7 @@ const ScheduleGiftModal: React.FC<ScheduleGiftModalProps> = ({ recipient, isOpen
         </div>
       </SheetContent>
     </Sheet>
-    {/* PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR. */}
+    {/* PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120. */}
     {WALLET_CHECKOUT_ENABLED && showAddFunds && (
       <AddFundsModal isOpen={showAddFunds} onClose={() => setShowAddFunds(false)} currentBalance={availableBalance ?? walletBalance} />
     )}

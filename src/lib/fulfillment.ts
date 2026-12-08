@@ -63,7 +63,7 @@ const functionErrorMessage = async (error: unknown) => {
 };
 
 const invokeRouter = async <T>(body: Record<string, unknown>) => {
-  // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+  // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
   if (!WALLET_CHECKOUT_ENABLED) {
     throw new Error('Gift checkout is disabled for the middleware launch.');
   }

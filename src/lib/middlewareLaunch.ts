@@ -1,5 +1,5 @@
 /**
- * PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+ * PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
  *
  * Unwrapt does not hold money, keep a stored balance, reserve funds, or check out
  * on the user's behalf. Gift picks link out to a store. VIP subscription stays on
@@ -11,7 +11,7 @@
 export const WALLET_CHECKOUT_ENABLED = false;
 
 export const PHASE2_MARKER =
-  'PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.';
+  'PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.';
 
 /** Amazon search for a curated pick. No affiliate tag — none is configured. */
 export function externalStoreUrl(name: string, productUrl?: string | null): string {

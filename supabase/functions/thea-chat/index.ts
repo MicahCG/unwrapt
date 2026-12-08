@@ -78,7 +78,7 @@ const json = (body: unknown, status = 200) =>
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 
-// PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+// PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
 const WALLET_CHECKOUT_ENABLED = false;
 
 const OPENAI_MODEL = Deno.env.get("OPENAI_MODEL") || "gpt-4o-mini";
@@ -3010,7 +3010,7 @@ const handleConfirmScheduledGift = async (
     delivery_date: deliveryDate,
     // The user approved this exact gift in chat; the lifecycle job charges and orders it in its window.
     status: "approved",
-    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
     automation_enabled: WALLET_CHECKOUT_ENABLED,
     payment_status: "unpaid",
     wallet_reserved: false,
@@ -4241,7 +4241,7 @@ Use the whole conversation, not just the last message. Return JSON only:
           writes.push({ tool: toolName, ...result });
           toolContent = result;
         } else if (toolName === "place_order_now") {
-          // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+          // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
           if (!WALLET_CHECKOUT_ENABLED) {
             toolContent = {
               ok: false,
@@ -4255,7 +4255,7 @@ Use the whole conversation, not just the last message. Return JSON only:
           toolContent = result;
           }
         } else if (toolName === "get_wallet_status") {
-          // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+          // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
           toolContent = WALLET_CHECKOUT_ENABLED
             ? await handleGetWalletStatus(authClient, user.id)
             : { ok: false, error: "There is no wallet. Do not quote a balance. Point them at a store link." };
@@ -4270,7 +4270,7 @@ Use the whole conversation, not just the last message. Return JSON only:
           if (args.module === "recipient_status") {
             result = await buildRecipientStatusUi(authClient, user.id, args as { recipientId?: unknown; recipientIds?: unknown });
           } else if (!WALLET_CHECKOUT_ENABLED && args.module === "wallet_topup") {
-            // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+            // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
             result = { ok: false, error: "Wallet top-ups are disabled. Give a store link instead of collecting payment." };
           } else if (args.module === "wallet_topup" || args.module === "gift_progress") {
             result = recipientLookup

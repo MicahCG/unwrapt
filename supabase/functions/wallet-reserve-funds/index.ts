@@ -54,7 +54,7 @@ serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
-  // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+  // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
   const blocked = phase2Block(corsHeaders, "Reserved-funds holds are disabled for the middleware launch.");
   if (blocked) return blocked;
 

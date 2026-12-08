@@ -45,7 +45,7 @@ export const ApprovalScreen: React.FC<ApprovalScreenProps> = ({ gift, recipient,
   const giftTitle = gift?.gift_description || gift?.gift_type || 'A thoughtful gift';
 
   const approve = async () => {
-    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
     if (!WALLET_CHECKOUT_ENABLED) {
       openExternalStore(giftTitle);
       return;

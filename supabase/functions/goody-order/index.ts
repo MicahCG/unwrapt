@@ -104,7 +104,7 @@ const goodyMailingState = (state: string | null | undefined): string => {
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders, status: 200 });
   if (req.method !== "POST") return json({ success: false, error: "Method not allowed" }, 405);
-  // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+  // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
   const blocked = phase2Block(corsHeaders, "Goody checkout is disabled for the middleware launch.");
   if (blocked) return blocked;
 

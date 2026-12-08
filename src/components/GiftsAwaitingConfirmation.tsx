@@ -100,7 +100,7 @@ export const GiftsAwaitingConfirmation = () => {
   };
 
   const confirmGift = async (giftId: string) => {
-    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
     if (!WALLET_CHECKOUT_ENABLED) return;
     setConfirming(giftId);
     try {
@@ -139,7 +139,7 @@ export const GiftsAwaitingConfirmation = () => {
     return null;
   }
 
-  // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+  // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
   if (!WALLET_CHECKOUT_ENABLED || gifts.length === 0) {
     return null;
   }

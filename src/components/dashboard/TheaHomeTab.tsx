@@ -612,7 +612,7 @@ const TheaHomeTab: React.FC<TheaHomeTabProps> = ({
   useEffect(() => {
     if (history === 'loading' || !recipientsLoaded || !seeded.current || walletHoldApplied.current) return;
     walletHoldApplied.current = true;
-    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
     if (!WALLET_CHECKOUT_ENABLED) {
       takePendingWalletHold();
       return;
@@ -713,7 +713,7 @@ const TheaHomeTab: React.FC<TheaHomeTabProps> = ({
   // wallet_topup card immediately — don't wait for "did we pay for Ulan?".
   const unpaidNudgeStarted = useRef(false);
   useEffect(() => {
-    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
     if (!WALLET_CHECKOUT_ENABLED) return;
     if (history === 'loading' || !recipientsLoaded || !seeded.current || unpaidNudgeStarted.current) return;
     if (!user?.id) return;
@@ -1011,7 +1011,7 @@ const TheaHomeTab: React.FC<TheaHomeTabProps> = ({
   };
 
   const topUp = (mod: WalletTopUpModule, amount: number) => {
-    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
     if (!WALLET_CHECKOUT_ENABLED) return Promise.resolve();
     void trackProductEvent('dashboard_thea_wallet_topup_started', { amount });
     const gift = giftsById.get(mod.scheduledGiftId);
@@ -1024,7 +1024,7 @@ const TheaHomeTab: React.FC<TheaHomeTabProps> = ({
   };
 
   const holdFromBalance = async (mod: WalletTopUpModule) => {
-    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
     if (!WALLET_CHECKOUT_ENABLED) return false;
     const hold = await holdGiftFunds(mod.scheduledGiftId);
     if (hold.held) {
@@ -1044,7 +1044,7 @@ const TheaHomeTab: React.FC<TheaHomeTabProps> = ({
   // "Finish payment" / "Add funds" chips fund the gift from the wallet right here in chat.
   const showWalletTopUp = async (item: BriefingItem) => {
     const gift = item.giftId ? giftsById.get(item.giftId) : undefined;
-    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
     if (!WALLET_CHECKOUT_ENABLED) {
       const giftTitle = gift?.gift_type || gift?.gift_description || 'a gift';
       window.open(externalStoreUrl(giftTitle), '_blank', 'noopener,noreferrer');

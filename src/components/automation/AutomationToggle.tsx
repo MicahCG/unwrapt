@@ -78,7 +78,7 @@ export const AutomationToggle: React.FC<AutomationToggleProps> = ({
       };
     }
 
-    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
     const cost = scheduledGift?.estimated_cost || estimatedCost;
     if (WALLET_CHECKOUT_ENABLED && walletBalance < cost) {
       const shortfall = cost - walletBalance;

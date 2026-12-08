@@ -545,7 +545,7 @@ const Dashboard = () => {
         interests={catalogRecipient?.interests || []}
         onSelect={handleCatalogSelect}
       />
-      {/* PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR. */}
+      {/* PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120. */}
       {WALLET_CHECKOUT_ENABLED && showAddFunds && userProfile && (
         <AddFundsModal isOpen={showAddFunds} onClose={() => setShowAddFunds(false)} currentBalance={userProfile.gift_wallet_balance || 0} />
       )}

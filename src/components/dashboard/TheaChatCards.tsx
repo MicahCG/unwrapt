@@ -123,7 +123,7 @@ const useShippingEstimate = (product: ChatProduct | null, shipTo?: ShipTo | null
       if (error || !data?.success || typeof data.totalCost !== 'number') return null;
       return Math.max(0, Math.round((data.totalCost - product!.price - SERVICE_FEE) * 100) / 100);
     },
-    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
     enabled: WALLET_CHECKOUT_ENABLED && enabled && !!product && !!shipTo && product.price > 0,
     staleTime: 10 * 60 * 1000,
     retry: 0,
@@ -554,7 +554,7 @@ export const WalletTopUpCard: React.FC<{
   onUseBalance: () => Promise<boolean>;
 }> = ({ module: mod, stage, disabled, onTopUp, onUseBalance }) => {
   const first = mod.recipientName.split(' ')[0] || mod.recipientName;
-  // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+  // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
   if (!WALLET_CHECKOUT_ENABLED) {
     return (
       <section className="mt-2 rounded-[18px] border bg-white p-3.5" style={{ borderColor: '#DED2C1' }} aria-label="Shop this gift">

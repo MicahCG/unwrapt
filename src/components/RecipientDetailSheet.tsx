@@ -223,7 +223,7 @@ const RecipientDetailSheet: React.FC<RecipientDetailSheetProps> = ({
                     </div>
                   </div>
                 )}
-                {/* PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR. */}
+                {/* PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120. */}
                 {WALLET_CHECKOUT_ENABLED && status.key === 'ready_to_order' && gift.id && (
                   <button
                     type="button"

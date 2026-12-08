@@ -107,7 +107,7 @@ const ProductionTestDashboard = () => {
 
   // Test goody-order function directly
   const testGoodyOrderDirect = async () => {
-    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
     if (!WALLET_CHECKOUT_ENABLED) return;
     setIsRunningTests(true);
 
@@ -159,7 +159,7 @@ const ProductionTestDashboard = () => {
 
   // Test create-gift-payment with dummy data
   const testCreateGiftPayment = async () => {
-    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
     if (!WALLET_CHECKOUT_ENABLED) return;
     setIsRunningTests(true);
     
@@ -255,7 +255,7 @@ const ProductionTestDashboard = () => {
 
   // Test process-gift-fulfillment directly (skip create-test-data)
   const testProcessGiftFulfillmentDirect = async () => {
-    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
     if (!WALLET_CHECKOUT_ENABLED) return;
     setIsRunningTests(true);
     
@@ -306,7 +306,7 @@ const ProductionTestDashboard = () => {
 
   // Updated Full Flow test with simplified approach and better error handling
   const testPaymentFulfillmentFlow = async () => {
-    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
     if (!WALLET_CHECKOUT_ENABLED) return;
     setIsRunningTests(true);
     

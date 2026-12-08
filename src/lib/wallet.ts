@@ -153,7 +153,7 @@ export type GiftHold =
  * An existing pending hold on the same gift is reallocated toward the new price.
  */
 export const holdGiftFunds = async (scheduledGiftId: string): Promise<GiftHold> => {
-  // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+  // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
   if (!WALLET_CHECKOUT_ENABLED) {
     return { held: false, needed: 0, available: 0, reservedApplied: 0, shortfall: 0 };
   }
@@ -204,7 +204,7 @@ export const takePendingWalletHold = (): PendingWalletHold | null => {
 
 /** Opens Stripe checkout for a wallet top-up that returns to Thea's chat to fund this gift. */
 export const startGiftTopUp = async (amount: number, gift: Omit<PendingWalletHold, 'savedAt'>): Promise<void> => {
-  // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+  // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
   if (!WALLET_CHECKOUT_ENABLED) {
     throw new Error('Wallet top-ups are disabled. Shop the gift at the store instead.');
   }

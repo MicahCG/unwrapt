@@ -101,7 +101,7 @@ export const AutomationDetailModal: React.FC<AutomationDetailModalProps> = ({
     : null;
 
   const handleOrderNow = async () => {
-    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
     if (!WALLET_CHECKOUT_ENABLED) return;
     if (!automatedGift) {
       toast.error('No automated gift found');

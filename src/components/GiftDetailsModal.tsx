@@ -83,7 +83,7 @@ const GiftDetailsModal: React.FC<GiftDetailsModalProps> = ({ gift, isOpen, onClo
   };
 
   const handlePlaceOrderNow = async () => {
-    // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
     if (!WALLET_CHECKOUT_ENABLED) return;
     if (!user || !gift?.id) return;
 
@@ -221,7 +221,7 @@ const GiftDetailsModal: React.FC<GiftDetailsModalProps> = ({ gift, isOpen, onClo
               </Badge>
             </div>
 
-            {/* PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR. */}
+            {/* PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120. */}
             {WALLET_CHECKOUT_ENABLED && isPaidButNotOrdered && (
               <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
                 <div className="flex items-center justify-between gap-3">

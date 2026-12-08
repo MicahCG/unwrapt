@@ -40,7 +40,7 @@ const fetchGoodyProduct = async (productId: string): Promise<GoodyProductLookup 
 // editor invokes it - production behavior is unchanged.
 if (import.meta.main) {
 serve(async (req) => {
-  // PHASE-2 (wallet/checkout) disabled for middleware launch, see the middleware-launch PR.
+  // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
   // Do not run the ordering body. Callers must not send an empty POST either.
   const blocked = phase2Block(
     {
