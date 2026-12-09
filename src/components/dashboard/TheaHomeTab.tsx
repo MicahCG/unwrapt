@@ -39,7 +39,7 @@ import { VoiceDictateButton } from '@/components/dashboard/VoiceDictateButton';
 import { useSpeechDictation } from '@/hooks/useSpeechDictation';
 import { resumeGiftPayment } from '@/lib/giftPayment';
 import { calculateGiftCost, getAvailableBalance, getGiftReservedAmount, holdGiftFunds, notifyWalletChanged, startGiftTopUp, takePendingWalletHold } from '@/lib/wallet';
-import { externalStoreUrl, WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
+import { openExternalStore, WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 import { formatGiftTimingLine, giftOrderTiming } from '@/lib/giftTiming';
 import {
   WalletHoldSuccessModal,
@@ -1047,7 +1047,7 @@ const TheaHomeTab: React.FC<TheaHomeTabProps> = ({
     // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
     if (!WALLET_CHECKOUT_ENABLED) {
       const giftTitle = gift?.gift_type || gift?.gift_description || 'a gift';
-      window.open(externalStoreUrl(giftTitle), '_blank', 'noopener,noreferrer');
+      void openExternalStore(giftTitle);
       return;
     }
     if (!gift?.id) {

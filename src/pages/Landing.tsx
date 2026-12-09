@@ -30,7 +30,7 @@ const Landing = () => {
     <PublicChrome overlay>
       <SEOHead
         title="Thea remembers birthdays and helps send gifts"
-        description="Unwrapt helps you remember birthdays and send a gift before the last minute. Thea suggests a gift, you approve the purchase, and it ships in the United States."
+        description="Unwrapt helps you remember birthdays and occasions. Thea suggests a gift and links you to a store. Unwrapt does not buy the gift for you."
         path="/"
       />
       <LandingHero onCtaClick={() => trackCta("hero")} />
@@ -44,7 +44,7 @@ const Landing = () => {
             For the dates you mean to keep
           </h2>
           <p className="mt-6 text-base leading-relaxed text-[#3D3428] md:text-lg">
-            Unwrapt is for people who want birthdays handled before the last minute. You save who matters. Thea suggests a gift and checks with you before it is purchased.
+            Unwrapt is for people who want birthdays remembered before the last minute. You save who matters. Thea suggests a gift and links you to a store.
           </p>
           <p className="mt-4 text-base leading-relaxed text-[#6B5D4D]">
             {`VIP is ${VIP_WEB_PRICE_LABEL} a month on the web. Gifts are priced separately and ship to a street address in the United States.`}

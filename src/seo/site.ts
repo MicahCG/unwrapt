@@ -36,7 +36,7 @@ export const PUBLIC_CONTENT_UPDATED_LABEL = "November 7, 2026";
 export const LEGAL_EFFECTIVE_DATE = "2026-10-16";
 
 export type PublicPage = {
-  path: "/" | "/how-it-works" | "/pricing" | "/faq" | "/guides/never-forget-birthdays" | "/privacy" | "/terms";
+  path: "/" | "/how-it-works" | "/pricing" | "/faq" | "/guides/never-forget-birthdays" | "/privacy" | "/terms" | "/support" | "/contact";
   /** Title segment. SEOHead appends " | Unwrapt" except when `absoluteTitle` is set. */
   title: string;
   description: string;
@@ -51,16 +51,16 @@ export const PUBLIC_PAGES: PublicPage[] = [
     path: "/",
     title: "Thea remembers birthdays and helps send gifts",
     description:
-      "Unwrapt helps you remember birthdays and send a gift before the last minute. Thea suggests a gift, you approve the purchase, and it ships in the United States.",
+      "Unwrapt helps you remember birthdays and occasions. Thea suggests a gift and links you to a store. Unwrapt does not buy the gift for you.",
     lastmod: PUBLIC_CONTENT_UPDATED,
     changefreq: "weekly",
     priority: "1.0",
   },
   {
     path: "/how-it-works",
-    title: "How Unwrapt and Thea send gifts",
+    title: "How Unwrapt and Thea remember occasions",
     description:
-      "Yes. Unwrapt remembers occasions you save and helps send a gift. Thea suggests one, you approve it by default, and it ships to a United States street address.",
+      "Unwrapt remembers occasions you save. Thea suggests a gift and links you to a store such as Amazon. Membership is separate from the gift.",
     lastmod: PUBLIC_CONTENT_UPDATED,
     changefreq: "monthly",
     priority: "0.8",
@@ -69,7 +69,7 @@ export const PUBLIC_PAGES: PublicPage[] = [
     path: "/pricing",
     title: "How much Unwrapt costs",
     description:
-      "Unwrapt VIP is $4.99 per month on the web. That membership is separate from each gift, and the gift price is shown before you approve the purchase.",
+      "Unwrapt VIP is $4.99 per month on the web. The membership covers reminders and gift ideas. You buy gifts yourself at the store.",
     lastmod: PUBLIC_CONTENT_UPDATED,
     changefreq: "monthly",
     priority: "0.8",
@@ -78,7 +78,7 @@ export const PUBLIC_PAGES: PublicPage[] = [
     path: "/faq",
     title: "Questions about Unwrapt",
     description:
-      "Answers about delivery, approval before a gift is purchased, the $4.99 web membership, cancellation, and what Thea does with dates you choose to save.",
+      "Answers about the $4.99 membership, cancellation, gift ideas that link to stores, and what Thea does with dates you choose to save.",
     lastmod: PUBLIC_CONTENT_UPDATED,
     changefreq: "monthly",
     priority: "0.7",
@@ -106,10 +106,26 @@ export const PUBLIC_PAGES: PublicPage[] = [
     path: "/terms",
     title: "Terms of Service",
     description:
-      "Terms for using Unwrapt, including VIP billing, gift purchases, approval settings, and fulfillment by third-party partners.",
+      "Terms for using Unwrapt, including VIP billing. The current app does not hold a gift wallet or purchase gifts for you.",
     lastmod: LEGAL_EFFECTIVE_DATE,
     changefreq: "yearly",
     priority: "0.3",
+  },
+  {
+    path: "/support",
+    title: "Support",
+    description: "Contact Unwrapt support at support@unwrapt.io. KinGira LLC.",
+    lastmod: "2026-12-09",
+    changefreq: "yearly",
+    priority: "0.4",
+  },
+  {
+    path: "/contact",
+    title: "Contact",
+    description: "Contact Unwrapt at support@unwrapt.io, or read the FAQ.",
+    lastmod: "2026-12-09",
+    changefreq: "yearly",
+    priority: "0.4",
   },
 ];
 
@@ -210,7 +226,7 @@ export function serviceNode() {
     name: "Unwrapt",
     serviceType: "Personal gifting concierge",
     description:
-      "Unwrapt helps you remember birthdays and other occasions and send a gift. Thea suggests a gift from the catalog. You approve the purchase by default. Gifts ship to a street address in the United States.",
+      "Unwrapt helps you remember birthdays and other occasions. Thea suggests a gift and links you to a store. Unwrapt does not purchase the gift.",
     url: `${CANONICAL_ORIGIN}/`,
     provider: { "@id": organizationId },
     areaServed: {
@@ -224,7 +240,7 @@ export function serviceNode() {
       price: VIP_WEB_PRICE_VALUE,
       priceCurrency: "USD",
       description:
-        "Monthly membership on the web. Each gift is priced separately and shown before you approve the purchase. The iOS app shows Apple's price before you subscribe.",
+        "Monthly membership on the web. Gift ideas link out to stores; the membership does not include buying the gift. The iOS app shows Apple's price before you subscribe.",
       priceSpecification: {
         "@type": "UnitPriceSpecification",
         price: VIP_WEB_PRICE_VALUE,

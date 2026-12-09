@@ -21,7 +21,17 @@ export function externalStoreUrl(name: string, productUrl?: string | null): stri
   return `https://www.amazon.com/s?k=${encodeURIComponent(query)}`;
 }
 
-export function openExternalStore(name: string, productUrl?: string | null): void {
+export async function openExternalStore(name: string, productUrl?: string | null): Promise<void> {
   const url = externalStoreUrl(name, productUrl);
+  try {
+    const { Capacitor } = await import('@capacitor/core');
+    if (Capacitor.isNativePlatform()) {
+      const { Browser } = await import('@capacitor/browser');
+      await Browser.open({ url });
+      return;
+    }
+  } catch (error) {
+    console.warn('In-app browser unavailable, opening a new tab', error);
+  }
   window.open(url, '_blank', 'noopener,noreferrer');
 }

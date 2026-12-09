@@ -6,6 +6,7 @@ import { Crown, Loader2, Zap, Users, Calendar, Wallet } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { purchaseVipSubscription } from '@/lib/iap';
+import { WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 
 interface VIPUpgradeModalProps {
   isOpen: boolean;
@@ -49,9 +50,10 @@ export const VIPUpgradeModal = ({ isOpen, onClose }: VIPUpgradeModalProps) => {
 
   const features = [
     { icon: Users, text: 'Unlimited recipients' },
-    { icon: Zap, text: 'Full gift automation' },
+    { icon: Zap, text: WALLET_CHECKOUT_ENABLED ? 'Full gift automation' : 'Occasion reminders' },
     { icon: Calendar, text: 'Advanced scheduling' },
-    { icon: Wallet, text: 'Gift wallet & auto-reload' },
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120
+    ...(WALLET_CHECKOUT_ENABLED ? [{ icon: Wallet, text: 'Gift wallet & auto-reload' }] : [{ icon: Calendar, text: 'Gift ideas that open in a store' }]),
   ];
 
   return (

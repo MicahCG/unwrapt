@@ -14,6 +14,8 @@ import {
 } from '@/components/ui/alert-dialog';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/components/auth/AuthProvider';
+import { WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
+import { isNativeApp } from '@/lib/native';
 import { useToast } from '@/hooks/use-toast';
 import { SubscriptionManagement } from '@/components/subscription/SubscriptionManagement';
 import { AdminDeleteUser } from '@/components/admin/AdminDeleteUser';
@@ -140,7 +142,26 @@ const Settings = () => {
   const handleDeleteAccount = async () => {
     setDeleting(true);
     try {
-      const { data, error } = await supabase.functions.invoke('delete-account', { method: 'POST' });
+      let appleAuthorizationCode: string | undefined;
+      const appleUser = user?.identities?.some((identity) => identity.provider === 'apple')
+        || user?.app_metadata?.provider === 'apple';
+      if (isNativeApp() && appleUser) {
+        try {
+          const { SignInWithApple } = await import('@capacitor-community/apple-sign-in');
+          const { response } = await SignInWithApple.authorize({
+            clientId: 'io.unwrapt.app',
+            redirectURI: 'https://app.unwrapt.io',
+            scopes: 'email',
+            nonce: crypto.randomUUID().replace(/-/g, ''),
+          });
+          appleAuthorizationCode = response.authorizationCode;
+        } catch (appleError) {
+          console.warn('Apple re-auth for token revocation was skipped', appleError);
+        }
+      }
+      const { data, error } = await supabase.functions.invoke('delete-account', {
+        body: appleAuthorizationCode ? { appleAuthorizationCode } : {},
+      });
       if (error || !data?.success) throw error || new Error(data?.error || 'Deletion failed');
       toast({ title: 'Your account has been deleted', description: 'We’re sorry to see you go.' });
       await signOut();
@@ -224,7 +245,7 @@ const Settings = () => {
           {/* Default gift budget */}
           <Eyebrow className="mb-1">Default gift budget</Eyebrow>
           <p className="mb-3.5" style={{ margin: '0 0 14px', fontSize: 13, color: U.muted }}>
-            Thea shops within this range for everyone. You can set a different range on any person.
+            A range Thea keeps in mind when she suggests gifts. You buy them yourself.
           </p>
           <div className="mb-3 text-center" style={{ background: U.surface, border: `1px solid ${U.border}`, borderRadius: 20, padding: '18px' }}>
             <span className="font-display" style={{ fontSize: 32, letterSpacing: '-0.5px' }}>{budgetLabel}</span>
@@ -247,7 +268,9 @@ const Settings = () => {
             })}
           </div>
 
-          {/* Auto-approve */}
+          {/* PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120 */}
+          {WALLET_CHECKOUT_ENABLED ? (
+          <>
           <Eyebrow className="mb-3">How much Thea can approve alone</Eyebrow>
           <div className="mb-6 flex flex-col gap-2.5">
             {AUTOPILOT_OPTIONS.map((o) => {
@@ -268,6 +291,12 @@ const Settings = () => {
               );
             })}
           </div>
+          </>
+          ) : (
+            <p className="mb-6 text-[13.5px] leading-5" style={{ color: U.muted }}>
+              Thea reminds you and suggests gifts. She does not approve a purchase or spend money. You open the store when you want to buy something.
+            </p>
+          )}
 
           {/* Notifications */}
           <Eyebrow className="mb-3">Notifications</Eyebrow>
@@ -334,7 +363,7 @@ const Settings = () => {
 
       <div className="flex items-center gap-2 pt-5" style={{ color: U.muted, fontSize: 12.5 }}>
         <span style={{ fontSize: 14 }}>🕊</span>
-        <span>You only ever pay the real gift price. Thea never spends above your maximum.</span>
+        <span>Thea suggests gifts. You pay the store, if you buy one.</span>
       </div>
     </MobileShell>
   );

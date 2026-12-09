@@ -10,6 +10,7 @@ import ScheduleGiftModal from '@/components/ScheduleGiftModal';
 import EditRecipientModal from '@/components/EditRecipientModal';
 import { AddFundsModal } from '@/components/wallet/AddFundsModal';
 import { WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
+import { syncOccasionReminders } from '@/lib/occasionReminders';
 import { VIPWelcomeModal } from '@/components/onboarding/VIPWelcomeModal';
 import { MobileShell } from '@/components/unwrapt2/MobileShell';
 import { ApprovalScreen } from '@/components/unwrapt2/ApprovalScreen';
@@ -415,6 +416,15 @@ const Dashboard = () => {
   const planLabel = tier === 'vip' ? 'VIP' : (userProfile?.trial_ends_at ? 'Free trial' : 'Free');
 
   const typedRecipients = recipients as RecipientRecord[];
+  useEffect(() => {
+    if (!recipientsLoaded) return;
+    void syncOccasionReminders((recipients as RecipientRecord[]).map((person) => ({
+      id: person.id,
+      name: person.name,
+      birthday: person.birthday,
+      anniversary: person.anniversary,
+    })));
+  }, [recipientsLoaded, recipients]);
   const recipientDetail = useMemo(
     () => typedRecipients.find((r) => r.id === recipientDetailId) || null,
     [typedRecipients, recipientDetailId],

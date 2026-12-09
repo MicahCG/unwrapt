@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import SEOHead from '@/components/seo/SEOHead';
+import { WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 
 const TermsOfService = () => {
   const navigate = useNavigate();
@@ -18,7 +19,7 @@ const TermsOfService = () => {
 
   return (
     <div className="min-h-screen bg-gradient-primary">
-      <SEOHead title="Terms of Service" description="Terms for using Unwrapt, including VIP billing, gift purchases, approval settings, and fulfillment by third-party partners." path="/terms" />
+      <SEOHead title="Terms of Service" description="Terms for using Unwrapt, including VIP billing. The current app does not hold a gift wallet or purchase gifts for you." path="/terms" />
       <div className="container mx-auto px-4 py-8 max-w-4xl">
         <div className="bg-white rounded-2xl shadow-elegant p-8 md:p-12">
           <div className="mb-8">
@@ -35,7 +36,7 @@ const TermsOfService = () => {
               Terms of Service
             </h1>
             <p className="text-brand-charcoal/60">
-              Effective Date: 10/16/26
+              Effective Date: 10/16/26. Middleware description updated December 9, 2026. This wording is a product draft for attorney review, not legal advice.
             </p>
           </div>
 
@@ -83,20 +84,28 @@ const TermsOfService = () => {
                 4. AI-Assisted Recommendations and Automated Gift Purchases
               </h2>
               <ul className="list-disc list-inside space-y-2">
-                <li>Unwrapt's assistant, Thea, uses artificial intelligence to suggest and, where you enable it, select gifts based on information you provide. AI-generated suggestions are not guaranteed to be accurate, available, or appropriate for every recipient, and you're responsible for reviewing recipient details, delivery dates, and budgets before a gift ships.</li>
-                <li>If you enable gift automation and set an auto-approval amount, Thea is authorized to select a gift and complete the purchase on your behalf - charging your saved payment method or gift wallet - without further confirmation from you, for any gift at or under that amount. You can change or disable this at any time in Settings; it does not apply retroactively to gifts already purchased.</li>
-                <li>You are responsible for keeping your auto-approval settings, budget, and payment method up to date and for reviewing gifts flagged as needing your approval in a timely manner.</li>
+                <li>Unwrapt's assistant, Thea, uses artificial intelligence to suggest gifts based on information you provide. Suggestions are not guaranteed to be accurate, available, or appropriate.</li>
+                {WALLET_CHECKOUT_ENABLED ? (
+                  <li>If you enable gift automation and set an auto-approval amount, Thea is authorized to select a gift and complete the purchase on your behalf - charging your saved payment method or gift wallet - without further confirmation from you, for any gift at or under that amount. You can change or disable this at any time in Settings; it does not apply retroactively to gifts already purchased.</li>
+                ) : (
+                  <li>The current app does not authorize Thea to buy a gift, charge a gift wallet, or ship a package. A gift link opens an external store, and any purchase is with that store.</li>
+                )}
+                <li>You are responsible for the dates and notes you save, and for any purchase you make at a store.</li>
               </ul>
             </section>
 
             <section className="mb-8">
               <h2 id="payments" className="text-2xl font-semibold text-brand-charcoal mb-4">
-                5. Payments, Subscriptions, and Gift Wallet
+                5. Payments and Subscriptions
               </h2>
               <ul className="list-disc list-inside space-y-2">
-                <li>Paid plans (e.g. VIP) are billed on a recurring basis through our payment processor, Stripe, until you cancel. You can manage or cancel your subscription at any time from Settings; cancellation takes effect at the end of the current billing period unless stated otherwise.</li>
-                <li>If you add funds to your gift wallet or enable auto-reload, you authorize us to charge your saved payment method for the amounts and thresholds you set. Wallet funds are used solely to pay for gifts you schedule and are non-transferable.</li>
-                <li>Gift prices reflect the actual cost of the item; we do not mark up the price of gifts purchased through the app.</li>
+                <li>VIP is billed on a recurring basis until you cancel. On the web, Stripe bills it and you can cancel from Settings; cancellation takes effect at the end of the current billing period. On iPhone, Apple bills it and you manage or cancel it with your Apple ID.</li>
+                {WALLET_CHECKOUT_ENABLED ? (
+                  <li>If you add funds to your gift wallet or enable auto-reload, you authorize us to charge your saved payment method for the amounts and thresholds you set. Wallet funds are used solely to pay for gifts you schedule and are non-transferable.</li>
+                ) : (
+                  <li>The current app does not offer a gift wallet, stored balance, or auto-reload. Membership is the only charge Unwrapt makes.</li>
+                )}
+                <li>If you buy a gift at a store linked from the app, that store sets the price. Unwrapt does not mark up a gift, because it does not sell the gift.</li>
                 <li>Refunds, where applicable, are issued at our discretion or as required by law. Contact us (below) if you believe a charge was made in error.</li>
               </ul>
             </section>
@@ -106,8 +115,12 @@ const TermsOfService = () => {
                 6. Gift Sourcing and Fulfillment
               </h2>
               <ul className="list-disc list-inside space-y-2">
-                <li>Gifts purchased through Unwrapt are sourced, packaged, and shipped through third-party fulfillment partners. Delivery timing, packaging, and item availability are subject to that partner's processes and shipping carriers.</li>
-                <li>We'll do our best to help resolve delivery issues, but we're not responsible for delays, damage, or losses caused by a shipping carrier or fulfillment partner once an order has been placed.</li>
+                {WALLET_CHECKOUT_ENABLED ? (
+                  <li>Gifts purchased through Unwrapt are sourced, packaged, and shipped through third-party fulfillment partners. Delivery timing, packaging, and item availability are subject to that partner's processes and shipping carriers.</li>
+                ) : (
+                  <li>The current app does not source, package, or ship gifts. Availability and delivery are the store's, if you buy there.</li>
+                )}
+                <li>We are not responsible for a store's checkout, shipping, or returns.</li>
               </ul>
             </section>
 

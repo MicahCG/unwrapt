@@ -17,7 +17,7 @@ import { getGiftRecommendations, type GiftCatalogItem } from '@/lib/giftCatalog'
 import { ProductImage } from '@/components/dashboard/TheaChatCards';
 import { AddFundsModal } from '@/components/wallet/AddFundsModal';
 import { U } from '@/components/unwrapt2/theme';
-import { WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
+import { openExternalStore, WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 import type { RecipientRecord } from '@/lib/giftStatus';
 
 type ScheduleRecipient = RecipientRecord & {
@@ -584,7 +584,7 @@ const ScheduleGiftModal: React.FC<ScheduleGiftModalProps> = ({ recipient, isOpen
               {!payingForGiftId && product && !WALLET_CHECKOUT_ENABLED && (
                 <p className="px-1 text-[12px] leading-5" style={{ color: U.textSecondary }}>
                   I’ll remind you. When you want to buy {product.name},{' '}
-                  <a href={`https://www.amazon.com/s?k=${encodeURIComponent(product.name)}`} target="_blank" rel="noopener noreferrer" className="font-semibold underline" style={{ color: U.accent }}>
+                  <a href={`https://www.amazon.com/s?k=${encodeURIComponent(product.name)}`} target="_blank" rel="noopener noreferrer" onClick={(event) => { event.preventDefault(); void openExternalStore(product.name); }} className="font-semibold underline" style={{ color: U.accent }}>
                     shop it on Amazon
                   </a>.
                 </p>

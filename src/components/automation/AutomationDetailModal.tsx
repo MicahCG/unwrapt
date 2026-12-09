@@ -20,7 +20,7 @@ import {
 import { format, parseISO } from 'date-fns';
 import { formatHeldFundsStatus, giftOrderTiming } from '@/lib/giftTiming';
 import { assessReservation } from '@/lib/reservedFunds';
-import { externalStoreUrl, WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
+import { externalStoreUrl, openExternalStore, WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 import { getNextOccurrence } from '@/lib/dateUtils';
 import { cleanName } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
@@ -293,7 +293,7 @@ export const AutomationDetailModal: React.FC<AutomationDetailModalProps> = ({
               </Button>
             )}
             {!WALLET_CHECKOUT_ENABLED && (
-              <a href={externalStoreUrl('gift')} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-md bg-[#2A2520] px-3 py-2 text-sm font-semibold text-white">
+              <a href={externalStoreUrl('gift')} target="_blank" rel="noopener noreferrer" onClick={(event) => { event.preventDefault(); void openExternalStore('gift'); }} className="inline-flex items-center rounded-md bg-[#2A2520] px-3 py-2 text-sm font-semibold text-white">
                 Shop this gift
               </a>
             )}

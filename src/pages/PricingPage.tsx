@@ -7,7 +7,7 @@ const PricingPage = () => (
   <PublicChrome>
     <SEOHead
       title="How much Unwrapt costs"
-      description="Unwrapt VIP is $4.99 per month on the web. That membership is separate from each gift, and the gift price is shown before you approve the purchase."
+      description="Unwrapt VIP is $4.99 per month on the web. The membership covers reminders and gift ideas. You buy gifts yourself at the store."
       path="/pricing"
     />
     <article className="mx-auto max-w-3xl px-6 py-16">
@@ -16,7 +16,7 @@ const PricingPage = () => (
         How much does a personal gifting service cost?
       </h1>
       <p className="mt-6 text-lg leading-relaxed text-[#3D3428]">
-        Unwrapt VIP is {VIP_WEB_PRICE_LABEL} per month on the web. That is the membership for Thea, the gift inbox, and occasion reminders you set up. It does not include the gift. You see each gift&apos;s price before you approve the purchase, and the Terms say that price is the cost of the item without a markup.
+        Unwrapt VIP is {VIP_WEB_PRICE_LABEL} per month on the web. That is the membership for Thea, occasion reminders, and gift ideas. It does not include a gift. When you want one, the app opens a store and you pay the store.
       </p>
 
       <section className="mt-10 rounded-3xl border border-[#D2B887] bg-[#FFFBF5] p-8" aria-labelledby="vip-price">
@@ -31,8 +31,8 @@ const PricingPage = () => (
         <ul className="mt-6 space-y-3 text-[#3D3428]">
           <li>Sign-in and setup, then the gift inbox after you subscribe.</li>
           <li>Thea suggests gifts for dates you save.</li>
-          <li>Approval before purchase, unless you set an auto-approve limit.</li>
-          <li>Shipping to a street address in the United States.</li>
+          <li>Each idea opens in a store. Unwrapt does not check out.</li>
+          <li>On-device reminders before dates you save, if you allow notifications.</li>
         </ul>
         <a
           href={APP_ORIGIN}
@@ -42,16 +42,13 @@ const PricingPage = () => (
         </a>
       </section>
 
-      <h2 className="mt-12 font-serif text-3xl text-[#3D3428]">The gift is a separate charge</h2>
+      <h2 className="mt-12 font-serif text-3xl text-[#3D3428]">The gift is not charged here</h2>
       <p className="mt-4 leading-relaxed text-[#6B5D4D]">
-        There is no single gift price to quote here, because the item changes. Before a purchase, the app shows what that gift costs. You can set a budget in Settings. Default new accounts wait for approval. You can later allow Thea to approve only gifts under $100 or under $250.
-      </p>
-      <p className="mt-4 leading-relaxed text-[#6B5D4D]">
-        A gift wallet can hold funds used for gifts you schedule. Wallet rules, including auto-reload if you turn it on, are in the{" "}
+        There is no gift price to quote on this page, because you buy from the store if you want to. Unwrapt does not hold a gift wallet, reload a balance, or mark up a gift. Membership refunds, where they apply, are described in the{" "}
         <Link to="/terms" className="text-[#3D3428] underline decoration-[#D2B887] underline-offset-4">
           Terms
         </Link>
-        . This page does not restate a refund promise. Read the Terms for how refunds are handled.
+        .
       </p>
 
       <h2 className="mt-12 font-serif text-3xl text-[#3D3428]">There is not a free ongoing plan</h2>

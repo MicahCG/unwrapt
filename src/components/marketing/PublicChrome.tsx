@@ -23,12 +23,12 @@ export function PublicFooter() {
           <Link to="/terms" className={linkClass}>
             Terms
           </Link>
-          <a href="mailto:support@unwrapt.io" className={linkClass}>
-            Contact
-          </a>
+          <Link to="/support" className={linkClass}>
+            Support
+          </Link>
         </nav>
         <p className="text-center text-xs text-[#6B5D4D]">
-          © 2026 Unwrapt. Operated by KinGira LLC in Texas. Gifts ship in the United States.
+          © 2026 Unwrapt. Operated by KinGira LLC in Texas.
         </p>
       </div>
     </footer>

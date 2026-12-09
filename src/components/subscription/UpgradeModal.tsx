@@ -11,6 +11,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { VIP_MONTHLY_AMOUNT_LABEL } from '@/lib/stripe';
 import { purchaseVipSubscription } from '@/lib/iap';
+import { WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 
 interface UpgradeModalProps {
   isOpen: boolean;
@@ -110,11 +111,12 @@ const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose, trigger })
               </div>
               <div className="flex items-start gap-2">
                 <Sparkles className="w-5 h-5 text-[hsl(var(--champagne-gold))] flex-shrink-0 mt-0.5" />
-                <span className="text-sm text-[hsl(var(--charcoal-text))] font-medium">Full automation</span>
+                <span className="text-sm text-[hsl(var(--charcoal-text))] font-medium">{WALLET_CHECKOUT_ENABLED ? 'Full automation' : 'Occasion reminders'}</span>
               </div>
               <div className="flex items-start gap-2">
                 <Wallet className="w-5 h-5 text-[hsl(var(--champagne-gold))] flex-shrink-0 mt-0.5" />
-                <span className="text-sm text-[hsl(var(--charcoal-text))] font-medium">Gift wallet access</span>
+                {/* PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120 */}
+                <span className="text-sm text-[hsl(var(--charcoal-text))] font-medium">{WALLET_CHECKOUT_ENABLED ? 'Gift wallet access' : 'Gift ideas that link to stores'}</span>
               </div>
               <div className="flex items-start gap-2">
                 <Headphones className="w-5 h-5 text-[hsl(var(--champagne-gold))] flex-shrink-0 mt-0.5" />

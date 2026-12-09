@@ -61,7 +61,15 @@ export function decideRoute(hostHeader: string, pathname: string, search = ""): 
     };
   }
 
-  if (hasFileExtension(path) || path === "/muse" || path.startsWith("/muse/")) {
+  // Apple's association file has no extension. It must stay a static JSON file on every host,
+  // including app.unwrapt.io, instead of the signed-in app shell.
+  if (
+    hasFileExtension(path) ||
+    path === "/muse" ||
+    path.startsWith("/muse/") ||
+    path === "/.well-known/apple-app-site-association" ||
+    path.startsWith("/.well-known/")
+  ) {
     return { type: "passthrough" };
   }
 

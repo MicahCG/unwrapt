@@ -107,6 +107,10 @@ test("app host and real deep links stay on the spa shell", () => {
   assert.equal(decideRoute("www.unwrapt.io", "/auth/callback").type, "spa");
   assert.equal(decideRoute("www.unwrapt.io", "/auth/calendar/callback").type, "spa");
   assert.equal(decideRoute("www.unwrapt.io", "/how-it-works").type, "public");
+  assert.equal(decideRoute("www.unwrapt.io", "/support").type, "public");
+  assert.equal(decideRoute("www.unwrapt.io", "/contact").type, "public");
+  assert.equal(decideRoute("app.unwrapt.io", "/.well-known/apple-app-site-association").type, "passthrough");
+  assert.equal(decideRoute("www.unwrapt.io", "/.well-known/apple-app-site-association").type, "passthrough");
   assert.equal(decideRoute("www.unwrapt.io", "/og-thea.png").type, "passthrough");
   assert.equal(decideRoute("www.unwrapt.io", "/assets/index.js").type, "passthrough");
 });

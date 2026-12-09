@@ -6,6 +6,7 @@ import { SignInCancelled, useAuth } from './AuthProvider';
 import { trackProductEvent } from '@/lib/productAnalytics';
 import { useToast } from '@/hooks/use-toast';
 import { isNativeApp } from '@/lib/native';
+import { REVIEW_DEMO_EMAIL } from '@/lib/reviewDemo';
 
 // Web Sign in with Apple needs a Services ID and OAuth secret in Supabase; until they're set,
 // offer Apple only in the iOS app, where the native sheet needs just the bundle ID.
@@ -43,15 +44,16 @@ const AppleMark = () => (
   </svg>
 );
 
-type Mode = 'choose' | 'email' | 'code';
+type Mode = 'choose' | 'email' | 'code' | 'review';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const LoginPage: React.FC = () => {
-  const { signInWithGoogle, signInWithApple, sendEmailCode, verifyEmailCode, loading } = useAuth();
+  const { signInWithGoogle, signInWithApple, sendEmailCode, verifyEmailCode, signInWithReviewPassword, loading } = useAuth();
   const [busy, setBusy] = useState<'google' | 'apple' | 'email' | null>(null);
   const [mode, setMode] = useState<Mode>('choose');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
+  const [reviewPassword, setReviewPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
 
@@ -126,7 +128,45 @@ const LoginPage: React.FC = () => {
       <button type="button" onClick={() => { setError(null); setMode('email'); }} disabled={disabled} className={secondary} style={{ color: U.ink }}>
         Continue with email
       </button>
+      {REVIEW_DEMO_EMAIL && (
+        <button type="button" onClick={() => { setError(null); setMode('review'); }} disabled={disabled} className={secondary} style={{ color: U.subtle }}>
+          App Review sign-in
+        </button>
+      )}
     </div>
+  );
+
+  const reviewStep = (
+    <form
+      className="space-y-2"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void run('email', () => signInWithReviewPassword(REVIEW_DEMO_EMAIL, reviewPassword));
+      }}
+    >
+      <p className="text-[13px] leading-5" style={{ color: U.textSecondary }}>
+        For the App Review account only. Other email addresses cannot use a password.
+      </p>
+      <label htmlFor="review-email" className="block text-[14px] font-semibold" style={{ color: U.ink }}>Review email</label>
+      <input id="review-email" readOnly value={REVIEW_DEMO_EMAIL} className="min-h-[52px] w-full rounded-[14px] border bg-white px-4 text-[16px]" style={{ borderColor: U.borderStrong, color: U.ink }} />
+      <label htmlFor="review-password" className="block text-[14px] font-semibold" style={{ color: U.ink }}>Password</label>
+      <input
+        id="review-password"
+        type="password"
+        autoComplete="current-password"
+        value={reviewPassword}
+        onChange={(event) => setReviewPassword(event.target.value)}
+        className="min-h-[52px] w-full rounded-[14px] border bg-white px-4 text-[16px] outline-none focus:ring-2"
+        style={{ borderColor: U.borderStrong, color: U.ink }}
+      />
+      {error && <p role="alert" className="text-[12.5px]" style={{ color: U.accent }}>{error}</p>}
+      <button type="submit" disabled={disabled || reviewPassword.length < 1} className="u-press min-h-[52px] w-full rounded-[14px] text-[16px] font-semibold disabled:opacity-60" style={{ background: U.ink, color: U.buttonText }}>
+        {busy === 'email' ? 'Signing in…' : 'Sign in'}
+      </button>
+      <button type="button" onClick={() => { setError(null); setMode('choose'); }} disabled={disabled} className={secondary} style={{ color: U.subtle }}>
+        Other ways to sign in
+      </button>
+    </form>
   );
 
   const emailStep = (
@@ -192,7 +232,7 @@ const LoginPage: React.FC = () => {
       contentClassName="flex flex-col justify-between overflow-y-auto px-7 pt-16 pb-4"
       footer={
         <div>
-          {mode === 'choose' ? choose : mode === 'email' ? emailStep : codeStep}
+          {mode === 'choose' ? choose : mode === 'email' ? emailStep : mode === 'review' ? reviewStep : codeStep}
           <p className="mt-1.5 text-center text-[11px] leading-4" style={{ color: U.muted }}>
             By continuing you agree to the{' '}
             <a href="/terms" className="underline">Terms</a> and <a href="/privacy" className="underline">Privacy Policy</a>.

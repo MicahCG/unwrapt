@@ -5,7 +5,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { placeGiftOrderNow } from '@/lib/placeOrder';
-import { externalStoreUrl, WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
+import { externalStoreUrl, openExternalStore, WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -238,7 +238,7 @@ const RecipientDetailSheet: React.FC<RecipientDetailSheetProps> = ({
                     href={externalStoreUrl(gift.gift_description || gift.gift_type || 'gift')}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={(event) => event.stopPropagation()}
+                    onClick={(event) => { event.preventDefault(); event.stopPropagation(); void openExternalStore(gift.gift_description || gift.gift_type || 'gift'); }}
                     className="mt-3 flex w-full items-center justify-center gap-2 rounded-[14px] bg-[#2A2520] px-4 py-3 text-[13px] font-semibold text-white"
                   >
                     Shop this gift
