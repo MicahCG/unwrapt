@@ -17,7 +17,7 @@ import {
   readDeviceContacts,
   type FoundOccasion,
 } from '@/lib/birthdaySources';
-import { externalStoreUrl } from '@/lib/middlewareLaunch';
+import { externalStoreUrl, openExternalStore } from '@/lib/middlewareLaunch';
 import { purchaseVipSubscription } from '@/lib/iap';
 import { isNativeApp } from '@/lib/native';
 import SubscriptionTerms, { useVipPrice } from '@/components/subscription/SubscriptionTerms';
@@ -516,6 +516,7 @@ const StoryBeat: React.FC<{
               href={externalStoreUrl(gift.name)}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={(event) => { event.preventDefault(); void openExternalStore(gift.name); }}
               className="flex items-center justify-between rounded-[16px] px-4 py-3"
               style={{ background: U.surface, border: `1px solid ${U.border}` }}
               initial={reduce ? false : { opacity: 0, y: 18 }}

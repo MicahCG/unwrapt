@@ -8,7 +8,7 @@ import { U } from '@/components/unwrapt2/theme';
 import { formatOccasionDate } from '@/lib/dateUtils';
 import { formatGiftTimingLine, formatHeldFundsStatus, giftOrderTiming, type GiftOrderTiming } from '@/lib/giftTiming';
 import { TOP_UP_AMOUNTS, topUpFor } from '@/lib/wallet';
-import { externalStoreUrl, WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
+import { externalStoreUrl, openExternalStore, WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 import { SERVICE_FEE, withServiceFee } from '@/lib/pricing';
 import { shippingLabel } from '@/lib/goodyShipping';
 
@@ -560,7 +560,7 @@ export const WalletTopUpCard: React.FC<{
       <section className="mt-2 rounded-[18px] border bg-white p-3.5" style={{ borderColor: '#DED2C1' }} aria-label="Shop this gift">
         <p className="text-[14px] font-semibold leading-5 text-[#2A2520]">Shop {mod.giftTitle} for {first}</p>
         <p className="mt-1 text-[12.5px] leading-5 text-[#5A5147]">Unwrapt doesn’t hold funds or place the order. The link opens the store.</p>
-        <a href={externalStoreUrl(mod.giftTitle)} target="_blank" rel="noopener noreferrer" className="u-press mt-2 flex min-h-11 w-full items-center justify-center rounded-[12px] text-[13px] font-semibold" style={{ background: U.ink, color: U.buttonText }}>
+        <a href={externalStoreUrl(mod.giftTitle)} target="_blank" rel="noopener noreferrer" onClick={(event) => { event.preventDefault(); void openExternalStore(mod.giftTitle); }} className="u-press mt-2 flex min-h-11 w-full items-center justify-center rounded-[12px] text-[13px] font-semibold" style={{ background: U.ink, color: U.buttonText }}>
           Shop on Amazon
         </a>
       </section>

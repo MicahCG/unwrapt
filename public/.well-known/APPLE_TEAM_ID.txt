@@ -1,0 +1,5 @@
+TEAMID in apple-app-site-association is a placeholder.
+
+Apple Developer enrollment is pending, so there is no Team ID to put here yet.
+Do not replace TEAMID until the 10-character Team ID exists.
+The association file must stay application/json with no .json extension.

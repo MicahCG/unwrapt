@@ -1,5 +1,11 @@
 project_id = "zxsswxzpzjimrrpcrrto"
 
+# Gateway rejects tokens that are not this project's JWTs. The public anon key
+# is one of those JWTs, so grant-vip also checks the caller inside the function:
+# service role for internal grants, or the signed-in REVIEW_DEMO_EMAIL only.
+[functions.grant-vip]
+verify_jwt = true
+
 [functions.verify-payment]
 verify_jwt = true
 

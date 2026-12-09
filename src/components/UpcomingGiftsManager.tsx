@@ -10,7 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import GiftDetailsModal from './GiftDetailsModal';
 import RecipientSelectionModal from './RecipientSelectionModal';
 import ScheduleGiftModal from './ScheduleGiftModal';
-import { externalStoreUrl, WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
+import { openExternalStore, WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 
 const UpcomingGiftsManager = () => {
   const { user } = useAuth();
@@ -111,7 +111,7 @@ const UpcomingGiftsManager = () => {
   const processPayment = async (gift: any) => {
     // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
     if (!WALLET_CHECKOUT_ENABLED) {
-      window.open(externalStoreUrl(gift?.gift_type || 'gift'), '_blank', 'noopener,noreferrer');
+      void openExternalStore(gift?.gift_type || 'gift');
       setPayingForGift(null);
       return;
     }

@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import SEOHead from '@/components/seo/SEOHead';
+import { WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 
 const Privacy = () => {
   const navigate = useNavigate();
@@ -35,7 +36,7 @@ const Privacy = () => {
               Privacy Policy
             </h1>
             <p className="text-brand-charcoal/60">
-              Effective Date: 10/16/26
+              Effective Date: 10/16/26. Middleware description updated December 9, 2026. This wording is a product draft for attorney review, not legal advice.
             </p>
           </div>
 
@@ -52,13 +53,17 @@ const Privacy = () => {
                 1. Information We Collect
               </h2>
               <p className="mb-4">
-                <strong>Information about you.</strong> When you sign in to Unwrapt with your Google account, we collect:
+                <strong>Information about you.</strong> When you sign in with Apple, Google, or an email code, we collect:
               </p>
               <ul className="list-disc list-inside space-y-2 mb-4">
-                <li>Basic profile information (name, email address, profile picture) through Google Sign-In.</li>
+                <li>Basic profile information (name, email address, and, when the provider sends it, a profile picture) through Apple, Google, or email sign-in.</li>
                 <li>Google Calendar event data via the calendar.readonly scope, if you connect it. This includes event titles, dates, times, and descriptions. We do not request access to modify, delete, or create events in your Google Calendar.</li>
-                <li>Account preferences you set in the app, such as your default gift budget, how much Thea can spend without asking you first, and your notification preferences.</li>
-                <li>Payment information when you subscribe to VIP or add funds to your gift wallet. We do not store your full card number - this is handled directly by our payment processor, Stripe. We do store a reference to your saved payment method so we can process wallet reloads and subscription renewals you've authorized.</li>
+                <li>Account preferences you set in the app, such as a gift-idea budget range and your notification preferences.</li>
+                {WALLET_CHECKOUT_ENABLED ? (
+                  <li>Payment information when you subscribe to VIP or add funds to your gift wallet. We do not store your full card number - this is handled directly by our payment processor, Stripe. We do store a reference to your saved payment method so we can process wallet reloads and subscription renewals you've authorized.</li>
+                ) : (
+                  <li>Payment information when you subscribe to VIP. On the web, Stripe processes the membership and we do not store your full card number. On iPhone, Apple processes the membership through In-App Purchase. The current app does not collect funds for a gift wallet or reload a stored balance.</li>
+                )}
               </ul>
               <p className="mb-4">
                 <strong>Birthdays and anniversaries from your phone (optional).</strong> If you choose to, you can let Thea find birthdays and anniversaries from your iPhone Contacts or Apple Calendar, or by uploading a contacts (.vcf) or calendar (.ics) file. This is read-only - we never create, edit, or delete anything in your contacts or calendar - and only the person's name and the date of the birthday or anniversary are read; we do not read phone numbers, emails, addresses, or other contact details. This reading and matching happens on your device, not on our servers, and nothing is sent to us or stored until you review the people found and choose which ones to save as recipients.
@@ -83,8 +88,16 @@ const Privacy = () => {
                 <li>Display your Google Calendar events inside the app to help sync schedules, and highlight important dates such as birthdays and anniversaries.</li>
                 <li>If you choose to use it, read birthdays and anniversaries from your iPhone Contacts, Apple Calendar, or an uploaded contacts/calendar file, so you can quickly add the people you want Thea to help you gift for.</li>
                 <li>Curate, personalize, and recommend gifts for the recipients you tell us about.</li>
-                <li>Process payments, manage your subscription, and process gift wallet transactions.</li>
-                <li>Source, order, and ship gifts through our fulfillment partner.</li>
+                {WALLET_CHECKOUT_ENABLED ? (
+                  <li>Process payments, manage your subscription, and process gift wallet transactions.</li>
+                ) : (
+                  <li>Process your VIP membership and keep your account.</li>
+                )}
+                {WALLET_CHECKOUT_ENABLED ? (
+                  <li>Source, order, and ship gifts through our fulfillment partner.</li>
+                ) : (
+                  <li>Suggest gifts and open a link to an external store. We do not place the order.</li>
+                )}
                 <li>Send you service emails (such as order and payment confirmations) and, if you leave them on in Settings, optional emails like occasion reminders and gift idea tips.</li>
                 <li>Improve and troubleshoot the app.</li>
               </ul>
@@ -100,9 +113,15 @@ const Privacy = () => {
               <p className="mb-4">
                 Thea is an AI-powered assistant built on a third-party large language model. When you chat with Thea or ask her to find a gift, relevant information - such as the recipient's interests, occasion, and your budget - is sent to our AI provider to generate a response or a gift recommendation. We do not use your conversations with Thea to train the underlying AI model.
               </p>
-              <p className="mb-4">
-                <strong>Automated purchases.</strong> If you turn on automation for a recipient and set an auto-approval amount ("How much Thea can approve alone" in Settings), Thea may select a specific gift and complete the purchase on your behalf - using your saved payment method or gift wallet and the recipient's address - without asking you first, as long as the gift's cost is at or under the amount you set. Gifts above that amount, or if you've set Thea to always ask first, will wait for your approval before anything is purchased or charged. You can change this setting, or turn automation off entirely, at any time in Settings.
-              </p>
+              {WALLET_CHECKOUT_ENABLED ? (
+                <p className="mb-4">
+                  <strong>Automated purchases.</strong> If you turn on automation for a recipient and set an auto-approval amount ("How much Thea can approve alone" in Settings), Thea may select a specific gift and complete the purchase on your behalf - using your saved payment method or gift wallet and the recipient's address - without asking you first, as long as the gift's cost is at or under the amount you set. Gifts above that amount, or if you've set Thea to always ask first, will wait for your approval before anything is purchased or charged. You can change this setting, or turn automation off entirely, at any time in Settings.
+                </p>
+              ) : (
+                <p className="mb-4">
+                  <strong>Gift ideas, not purchases.</strong> Thea may suggest a gift from what you tell her. The current app does not select a gift and buy it, does not charge a gift wallet, and does not ship a package. If you tap a gift, a store such as Amazon opens and any purchase is between you and that store.
+                </p>
+              )}
             </section>
 
             <section className="mb-8">
@@ -125,8 +144,12 @@ const Privacy = () => {
                     Google's Privacy Policy
                   </a>.
                 </li>
-                <li><strong>Stripe</strong> - payment processing for subscriptions and wallet funding. Stripe handles your card details directly; we never see or store your full card number.</li>
-                <li><strong>Goody</strong> (our gift-fulfillment partner) - receives the recipient's name and shipping address, and the gift selected, in order to source and ship the gift.</li>
+                <li><strong>Stripe</strong> - payment processing for web VIP subscriptions{WALLET_CHECKOUT_ENABLED ? " and wallet funding" : ""}. Stripe handles card details for those web charges; we never see or store your full card number. iPhone memberships are processed by Apple.</li>
+                {WALLET_CHECKOUT_ENABLED ? (
+                  <li><strong>Goody</strong> (our gift-fulfillment partner) - receives the recipient's name and shipping address, and the gift selected, in order to source and ship the gift.</li>
+                ) : (
+                  <li><strong>Stores you open</strong> - if you follow a gift link, that store receives whatever you do on its site. Unwrapt does not send the recipient's address to a fulfillment partner in the current app.</li>
+                )}
                 <li>Our AI provider - receives the information described in Section 3 to power Thea.</li>
                 <li>Our transactional email provider - sends account, order, and (if enabled) reminder/tip emails on our behalf.</li>
                 <li>Our cloud database and hosting infrastructure - stores app data securely and runs the application.</li>

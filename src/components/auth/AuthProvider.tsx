@@ -6,6 +6,7 @@ import { rateLimiter, RATE_LIMITS } from '@/utils/rateLimiter';
 import { NATIVE_AUTH_CALLBACK, isNativeApp } from '@/lib/native';
 import { openExternalAuthUrl } from '@/lib/nativeBootstrap';
 import { logoutIapUser } from '@/lib/iap';
+import { isReviewDemoEmail } from '@/lib/reviewDemo';
 
 interface AuthContextType {
   user: User | null;
@@ -16,6 +17,8 @@ interface AuthContextType {
   /** Emails a 6-digit sign-in code (it also works as a link if the template sends one). */
   sendEmailCode: (email: string) => Promise<void>;
   verifyEmailCode: (email: string, code: string) => Promise<void>;
+  /** Password sign-in for the single App Review email. Rejects every other address. */
+  signInWithReviewPassword: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -271,6 +274,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const signInWithReviewPassword = async (email: string, password: string) => {
+    if (!isReviewDemoEmail(email)) {
+      throw new Error('This sign-in is only for the App Review account.');
+    }
+    const { error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+    if (error) {
+      throw new Error('That email or password didn’t work.');
+    }
+    // grant-vip accepts this only when the signed-in email matches the server
+    // secret REVIEW_DEMO_EMAIL. Failure is non-blocking if the profile is already VIP.
+    await supabase.functions.invoke('grant-vip', { body: { email: email.trim().toLowerCase() } }).catch((grantError) => {
+      console.warn('Review account VIP grant did not run', grantError);
+    });
+  };
+
   const verifyEmailCode = async (email: string, code: string) => {
     const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' });
     if (error) {
@@ -325,6 +346,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     signInWithApple,
     sendEmailCode,
     verifyEmailCode,
+    signInWithReviewPassword,
     signOut,
   };
 

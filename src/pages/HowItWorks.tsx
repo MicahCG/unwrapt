@@ -10,15 +10,15 @@ const steps = [
   },
   {
     title: "Thea suggests a gift",
-    body: "Thea is Unwrapt's assistant. She uses what you saved, including interests if you added them, and suggests a gift from the catalog. Orders go through Goody, the fulfillment partner. A suggestion can be unavailable, and it is not a promise that the gift will suit every person.",
+    body: "Thea is Unwrapt's assistant. She uses what you saved, including interests if you added them, and suggests a gift. A suggestion can be unavailable, and it is not a promise that the gift will suit every person.",
   },
   {
-    title: "You approve before the purchase",
-    body: "New accounts ask first. Thea shows the gift and the price, and nothing is purchased until you say yes. In Settings you can change that and let her approve gifts under $100 or under $250. The price you see is the item cost. The Terms say Unwrapt does not mark gift prices up.",
+    title: "You shop the link",
+    body: "Thea does not buy the gift. When you want one, the app opens a store such as Amazon. You pay that store, not Unwrapt.",
   },
   {
-    title: "It ships to a United States address",
-    body: "You provide a street address, city, state, and ZIP code. Unwrapt does not send a gift without that address, and it does not offer address-free delivery. Shipping is in the United States. Delivery timing depends on the fulfillment partner and the carrier, so plan ahead of the date.",
+    title: "A reminder before the date",
+    body: "If you allow notifications on iPhone, Unwrapt can remind you on the device the day before a saved occasion. You can also keep email reminders in Settings.",
   },
 ];
 
@@ -26,19 +26,19 @@ const HowItWorks = () => (
   <PublicChrome>
     <SEOHead
       title="How Unwrapt and Thea send gifts"
-      description="Yes. Unwrapt remembers occasions you save and helps send a gift. Thea suggests one, you approve it by default, and it ships to a United States street address."
+      description="Unwrapt remembers occasions you save. Thea suggests a gift and links you to a store. Membership is separate from the gift."
       path="/how-it-works"
     />
     <article className="mx-auto max-w-3xl px-6 py-16">
       <UpdatedLine date={PUBLIC_CONTENT_UPDATED} label={PUBLIC_CONTENT_UPDATED_LABEL} />
       <h1 className="mt-4 font-serif text-4xl leading-tight text-[#3D3428] md:text-5xl">
-        Is there a service that remembers birthdays and helps send gifts?
+        Is there a service that remembers birthdays and suggests gifts?
       </h1>
       <p className="mt-6 text-lg leading-relaxed text-[#3D3428]">
-        Yes. Unwrapt is that service for people who want a birthday, anniversary, or other date handled before it becomes a last-minute errand. You tell it who matters. Thea remembers the date, suggests a gift, and, by default, waits for your approval before the purchase. The gift then ships to a street address in the United States.
+        Yes. Unwrapt is that service for people who want a birthday, anniversary, or other date remembered before it becomes a last-minute errand. You tell it who matters. Thea remembers the date, suggests a gift, and opens a store if you want to buy it. Unwrapt does not purchase or ship the gift.
       </p>
       <p className="mt-4 leading-relaxed text-[#6B5D4D]">
-        The membership that opens the gift inbox is Unwrapt VIP at {VIP_WEB_PRICE_LABEL} per month on the web. The gift itself is a separate charge. Details are on the{" "}
+        The membership that opens the home screen is Unwrapt VIP at {VIP_WEB_PRICE_LABEL} per month on the web. A gift, if you buy one, is paid at the store. Details are on the{" "}
         <Link to="/pricing" className="text-[#3D3428] underline decoration-[#D2B887] underline-offset-4">
           pricing page
         </Link>

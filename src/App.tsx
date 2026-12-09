@@ -18,6 +18,7 @@ import TermsOfService from "./pages/TermsOfService";
 import HowItWorks from "./pages/HowItWorks";
 import PricingPage from "./pages/PricingPage";
 import FaqPage from "./pages/FaqPage";
+import Support from "./pages/Support";
 import NeverForgetBirthdays from "./pages/guides/NeverForgetBirthdays";
 import Settings from "./pages/Settings";
 import GiftHistory from "./pages/GiftHistory";
@@ -72,6 +73,8 @@ function App() {
               <Route path="/how-it-works" element={<HowItWorks />} />
               <Route path="/pricing" element={<PricingPage />} />
               <Route path="/faq" element={<FaqPage />} />
+              <Route path="/support" element={<Support />} />
+              <Route path="/contact" element={<Support />} />
               <Route path="/guides/never-forget-birthdays" element={<NeverForgetBirthdays />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/terms" element={<TermsOfService />} />

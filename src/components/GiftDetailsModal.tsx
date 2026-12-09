@@ -10,7 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { formatHeldFundsStatus } from '@/lib/giftTiming';
 import { assessReservation } from '@/lib/reservedFunds';
-import { externalStoreUrl, WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
+import { externalStoreUrl, openExternalStore, WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 
 interface GiftDetailsModalProps {
   gift: any;
@@ -246,6 +246,7 @@ const GiftDetailsModal: React.FC<GiftDetailsModalProps> = ({ gift, isOpen, onClo
             {!WALLET_CHECKOUT_ENABLED && (gift?.gift_type || gift?.gift_description) && (
               <a
                 href={externalStoreUrl(gift.gift_description || gift.gift_type || 'gift')}
+                onClick={(event) => { event.preventDefault(); void openExternalStore(gift.gift_description || gift.gift_type || 'gift'); }}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="block rounded-lg bg-[#2A2520] px-4 py-3 text-center text-sm font-semibold text-white"

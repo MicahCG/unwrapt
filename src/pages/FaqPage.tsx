@@ -8,7 +8,7 @@ const FaqPage = () => (
   <PublicChrome>
     <SEOHead
       title="Questions about Unwrapt"
-      description="Answers about delivery, approval before a gift is purchased, the $4.99 web membership, cancellation, and what Thea does with dates you choose to save."
+      description="Answers about the $4.99 membership, cancellation, gift ideas that link to stores, and what Thea does with dates you choose to save."
       path="/faq"
     />
     <article className="mx-auto max-w-3xl px-6 py-16">
@@ -17,7 +17,7 @@ const FaqPage = () => (
         Questions about remembering birthdays and sending gifts
       </h1>
       <p className="mt-6 text-lg leading-relaxed text-[#3D3428]">
-        Unwrapt is a gifting service that remembers dates you save and helps send a gift in the United States. The short version: Thea suggests the gift, you approve the purchase by default, and VIP is $4.99 a month on the web. The answers below are the longer version, checked against how the product works today.
+        Unwrapt remembers dates you save and suggests gifts. The short version: Thea links you to a store, she does not buy the gift, and VIP is $4.99 a month on the web. The answers below match the app today.
       </p>
 
       <div className="mt-10 space-y-8">

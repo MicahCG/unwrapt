@@ -77,7 +77,7 @@ const NeverForgetBirthdays = () => (
 
       <h2 className="mt-12 font-serif text-3xl text-[#3D3428]">Using Unwrapt for the list</h2>
       <p className="mt-4 leading-relaxed text-[#6B5D4D]">
-        Unwrapt stores the people, the dates, and a shipping address, then asks Thea to suggest a gift from the catalog fulfilled by Goody. By default you approve the purchase after you see the price. You can set a higher auto-approve limit later, but you do not have to. Shipping is in the United States, and a street address is required before anything is sent. VIP, the membership that opens the inbox, is $4.99 a month on the web. The gift is extra. None of that replaces the lead time above: a shipped gift still needs days, not the morning of the party.
+        Unwrapt stores the people and the dates, then asks Thea to suggest a gift and link you to a store. Unwrapt does not buy or ship it. VIP, the membership that opens the home screen, is $4.99 a month on the web. None of that replaces the lead time above if you do decide to mail something yourself.
       </p>
       <p className="mt-4 leading-relaxed text-[#6B5D4D]">
         Read{" "}

@@ -6,6 +6,7 @@ import Landing from "@/pages/Landing";
 import HowItWorks from "@/pages/HowItWorks";
 import PricingPage from "@/pages/PricingPage";
 import FaqPage from "@/pages/FaqPage";
+import Support from "@/pages/Support";
 import NeverForgetBirthdays from "@/pages/guides/NeverForgetBirthdays";
 import Privacy from "@/pages/Privacy";
 import TermsOfService from "@/pages/TermsOfService";
@@ -16,6 +17,8 @@ const pages: Record<string, ReactElement> = {
   "/how-it-works": <HowItWorks />,
   "/pricing": <PricingPage />,
   "/faq": <FaqPage />,
+  "/support": <Support />,
+  "/contact": <Support />,
   "/guides/never-forget-birthdays": <NeverForgetBirthdays />,
   "/privacy": <Privacy />,
   "/terms": <TermsOfService />,

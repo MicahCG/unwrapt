@@ -19,7 +19,7 @@ test("prerendered public HTML has unique metadata and answer text", () => {
   assert.match(home, /viewBox="66 58 250 250"/);
   assert.equal(home.includes("Thea remembers the date, and you approve the gift."), false);
   assert.match(home, /id="about"/);
-  assert.match(home, /Thea suggests a gift and checks with you before it is purchased/);
+  assert.match(home, /Thea suggests a gift and links you to a store/);
   assert.match(home, /VIP is \$4\.99 a month on the web/);
   assert.equal(home.includes("You introduce the people who matter. Thea, the gifting assistant"), false);
   assert.match(home, /rel="canonical" href="https:\/\/www\.unwrapt\.io\/"/);

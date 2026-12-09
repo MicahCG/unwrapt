@@ -6,6 +6,7 @@ import { Crown, ExternalLink, Loader2, CreditCard, Calendar, AlertCircle } from 
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/components/auth/AuthProvider';
+import { WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 import { useToast } from '@/hooks/use-toast';
 import {
   AlertDialog,
@@ -176,9 +177,10 @@ export const SubscriptionManagement = () => {
                   <p className="text-sm font-medium text-brand-charcoal">VIP Benefits:</p>
                   <ul className="text-sm text-brand-charcoal/80 space-y-1">
                     <li>✓ Unlimited recipients</li>
-                    <li>✓ Full gift automation</li>
+                    <li>✓ {WALLET_CHECKOUT_ENABLED ? 'Full gift automation' : 'Occasion reminders'}</li>
                     <li>✓ Advanced scheduling</li>
-                    <li>✓ Gift wallet & auto-reload</li>
+                    {/* PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120 */}
+                    <li>✓ {WALLET_CHECKOUT_ENABLED ? 'Gift wallet & auto-reload' : 'Gift ideas that open in a store'}</li>
                   </ul>
                 </div>
 
@@ -230,8 +232,8 @@ export const SubscriptionManagement = () => {
                     </div>
                     <ul className="text-sm text-brand-charcoal/80 space-y-1">
                       <li>✓ Unlimited recipients</li>
-                      <li>✓ Full automation</li>
-                      <li>✓ Gift wallet</li>
+                      <li>✓ {WALLET_CHECKOUT_ENABLED ? 'Full automation' : 'Occasion reminders'}</li>
+                      <li>✓ {WALLET_CHECKOUT_ENABLED ? 'Gift wallet' : 'Gift ideas that open in a store'}</li>
                       <li>✓ Priority support</li>
                     </ul>
                   </div>
