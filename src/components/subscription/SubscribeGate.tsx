@@ -114,7 +114,7 @@ const SubscribeGate: React.FC = () => {
         Unlock Thea to keep going.
       </Display>
       <p className="mx-auto mt-3 max-w-[320px] text-center text-[15px] leading-6" style={{ color: U.textSecondary }}>
-        Your people are saved. Subscribe to open your gift inbox, get recommendations, and let Thea handle the rest.
+        Your people are saved. Subscribe for reminders, wish lists, and curated picks that open in the store. Unwrapt does not buy them for you.
       </p>
       <div
         className="mt-8 rounded-[20px] p-4"
@@ -125,7 +125,7 @@ const SubscribeGate: React.FC = () => {
           <h3 className="text-[14px] font-semibold">What you get</h3>
         </div>
         <p className="mt-2 text-[12.5px] leading-5" style={{ color: '#D8CFC1' }}>
-          Occasion watching, curated gift ideas, and approvals before any purchase. No dashboard access until you’re a member.
+          Occasion reminders, curated gift ideas, and links out to the store. No dashboard until you’re a member.
         </p>
       </div>
     </MobileShell>

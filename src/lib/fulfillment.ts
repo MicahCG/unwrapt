@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 
 export type FulfillmentRoute = 'exact_gift' | 'recipient_choice' | 'retailer_handoff' | 'concierge';
 
@@ -62,6 +63,10 @@ const functionErrorMessage = async (error: unknown) => {
 };
 
 const invokeRouter = async <T>(body: Record<string, unknown>) => {
+  // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
+  if (!WALLET_CHECKOUT_ENABLED) {
+    throw new Error('Gift checkout is disabled for the middleware launch.');
+  }
   const { data, error } = await supabase.functions.invoke<RouterResponse<T>>('fulfillment-router', { body });
   if (error) throw new Error(await functionErrorMessage(error));
   if (!data?.success) throw new Error(data?.error || 'Fulfillment request failed');

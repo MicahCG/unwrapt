@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.8";
 import { corsHeaders, handleCors } from "../_shared/cors.ts";
+import { phase2Block } from "../_shared/phase2Wallet.ts";
 
 type Route = "exact_gift" | "recipient_choice" | "retailer_handoff" | "concierge";
 
@@ -73,6 +74,9 @@ Deno.serve(async (req: Request) => {
   const cors = handleCors(req);
   if (cors) return cors;
   if (req.method !== "POST") return fail("Method not allowed", 405);
+  // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
+  const blocked = phase2Block(corsHeaders, "Fulfillment checkout is disabled for the middleware launch.");
+  if (blocked) return blocked;
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");

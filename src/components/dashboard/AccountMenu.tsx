@@ -5,6 +5,7 @@ import { U, initialsOf } from '@/components/unwrapt2/theme';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { formatHeldFundsStatus } from '@/lib/giftTiming';
 import { getWalletBreakdown, WALLET_CHANGED_EVENT, type PendingReservation } from '@/lib/wallet';
+import { WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 
 interface AccountMenuProps {
   displayName: string;
@@ -39,7 +40,8 @@ const AccountMenu: React.FC<AccountMenuProps> = ({
   // Bumped when a hold or top-up happens elsewhere, or the tab comes back to the foreground: the total balance
   // doesn't change when funds are only reserved, so without this the pill kept showing a stale amount.
   const [refreshTick, setRefreshTick] = useState(0);
-  const hasWallet = tier === 'vip' && walletBalance != null;
+  // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
+  const hasWallet = WALLET_CHECKOUT_ENABLED && tier === 'vip' && walletBalance != null;
   const close = (then: () => void) => () => {
     setOpen(false);
     then();
@@ -122,6 +124,8 @@ const AccountMenu: React.FC<AccountMenuProps> = ({
         <p className="text-[15px] font-semibold" style={{ color: U.ink }}>{displayName}</p>
         <p className="text-[12px]" style={{ color: U.muted }}>{planLabel} membership</p>
 
+        {/* PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120. */}
+        {WALLET_CHECKOUT_ENABLED ? (
         <div className="mt-3 rounded-[14px] p-3" style={{ background: U.chip }}>
           <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.12em]" style={{ color: U.textSecondary }}>
             <Wallet className="h-3.5 w-3.5" aria-hidden="true" /> Gift wallet
@@ -172,12 +176,19 @@ const AccountMenu: React.FC<AccountMenuProps> = ({
             <p className="mt-1 text-[12.5px] leading-5" style={{ color: U.textSecondary }}>Available with VIP. Gifts can still be paid at checkout.</p>
           )}
         </div>
+        ) : (
+          <p className="mt-3 text-[12.5px] leading-5" style={{ color: U.textSecondary }}>
+            Membership covers reminders, wish lists, and gift ideas that open in the store. Unwrapt does not hold a balance or place orders.
+          </p>
+        )}
 
+        {WALLET_CHECKOUT_ENABLED && (
         <p className="mt-3 text-[12px] leading-5" style={{ color: U.textSecondary }}>
           <strong style={{ color: U.ink }}>Membership</strong> unlocks Thea and the gift wallet.{' '}
           <strong style={{ color: U.ink }}>Autopilot</strong> decides when Thea needs your OK:{' '}
           {autopilotThreshold > 0 ? `she asks before any gift over ${money(autopilotThreshold).replace('.00', '')}.` : 'she asks before every gift.'}
         </p>
+        )}
 
         <button type="button" onClick={close(onOpenSettings)} className="u-press mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-[12px] border text-[13px] font-semibold" style={{ borderColor: U.border, color: U.ink }}>
           <Settings className="h-4 w-4" aria-hidden="true" /> Settings

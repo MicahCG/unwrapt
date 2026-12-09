@@ -9,6 +9,7 @@ import AddRecipientModal from '@/components/AddRecipientModal';
 import ScheduleGiftModal from '@/components/ScheduleGiftModal';
 import EditRecipientModal from '@/components/EditRecipientModal';
 import { AddFundsModal } from '@/components/wallet/AddFundsModal';
+import { WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 import { VIPWelcomeModal } from '@/components/onboarding/VIPWelcomeModal';
 import { MobileShell } from '@/components/unwrapt2/MobileShell';
 import { ApprovalScreen } from '@/components/unwrapt2/ApprovalScreen';
@@ -469,7 +470,7 @@ const Dashboard = () => {
               tier={tier}
               walletBalance={userProfile?.gift_wallet_balance}
               autopilotThreshold={autopilotThreshold}
-              onAddFunds={() => setShowAddFunds(true)}
+              onAddFunds={() => { if (WALLET_CHECKOUT_ENABLED) setShowAddFunds(true); }}
               onOpenSettings={() => navigate('/settings')}
             />
           </div>
@@ -544,7 +545,8 @@ const Dashboard = () => {
         interests={catalogRecipient?.interests || []}
         onSelect={handleCatalogSelect}
       />
-      {showAddFunds && userProfile && (
+      {/* PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120. */}
+      {WALLET_CHECKOUT_ENABLED && showAddFunds && userProfile && (
         <AddFundsModal isOpen={showAddFunds} onClose={() => setShowAddFunds(false)} currentBalance={userProfile.gift_wallet_balance || 0} />
       )}
       {showEditRecipient && editingRecipient && (

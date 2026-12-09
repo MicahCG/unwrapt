@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.8";
 import { goodyMailingCountry } from "../_shared/isoCountry.ts";
 import { goodyRecipientName } from "../_shared/goodyRecipient.ts";
 import { checkGoodyBalanceAndAlert, thresholdUsd } from "../_shared/goodyBalance.ts";
+import { phase2Block } from "../_shared/phase2Wallet.ts";
 
 // CORS stays inlined rather than imported from ../_shared/cors.ts. Country
 // codes are normalized in ../_shared/isoCountry.ts, which `supabase functions
@@ -103,6 +104,9 @@ const goodyMailingState = (state: string | null | undefined): string => {
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders, status: 200 });
   if (req.method !== "POST") return json({ success: false, error: "Method not allowed" }, 405);
+  // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
+  const blocked = phase2Block(corsHeaders, "Goody checkout is disabled for the middleware launch.");
+  if (blocked) return blocked;
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");

@@ -2,6 +2,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.0";
 import { corsHeaders } from "../_shared/cors.ts";
+import { WALLET_CHECKOUT_ENABLED } from "../_shared/phase2Wallet.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -245,7 +246,11 @@ serve(async (req) => {
           console.log(`🔗 Calling fulfillment function via Supabase client`);
           
           // Use Supabase function invocation instead of direct HTTP call
-          const fulfillmentResult = await Promise.race([
+          // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
+          if (!WALLET_CHECKOUT_ENABLED) console.log("PHASE-2: skipped process-gift-fulfillment");
+          const fulfillmentResult = !WALLET_CHECKOUT_ENABLED
+            ? { error: undefined, data: { success: true as boolean, error: undefined as string | undefined } }
+            : await Promise.race([
             supabaseService.functions.invoke('process-gift-fulfillment', {
               body: { scheduledGiftId }
             }),

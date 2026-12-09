@@ -8,6 +8,7 @@ import { useAuth } from '@/components/auth/AuthProvider';
 import { cleanName } from '@/lib/utils';
 import { format, differenceInDays } from 'date-fns';
 import { toast } from '@/hooks/use-toast';
+import { WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 
 interface GiftAwaitingConfirmation {
   id: string;
@@ -99,6 +100,8 @@ export const GiftsAwaitingConfirmation = () => {
   };
 
   const confirmGift = async (giftId: string) => {
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
+    if (!WALLET_CHECKOUT_ENABLED) return;
     setConfirming(giftId);
     try {
       const { error } = await supabase.functions.invoke('confirm-gift', {
@@ -136,7 +139,8 @@ export const GiftsAwaitingConfirmation = () => {
     return null;
   }
 
-  if (gifts.length === 0) {
+  // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
+  if (!WALLET_CHECKOUT_ENABLED || gifts.length === 0) {
     return null;
   }
 

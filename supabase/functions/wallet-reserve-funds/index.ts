@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.0";
 import { corsHeaders } from "../_shared/cors.ts";
+import { phase2Block } from "../_shared/phase2Wallet.ts";
 import { planReserveFunds, roundMoney, SERVICE_FEE } from "../_shared/reservedFunds.ts";
 import { quoteGoodyOrderPrice } from "../_shared/goodyPricing.ts";
 
@@ -53,6 +54,9 @@ serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
+  // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
+  const blocked = phase2Block(corsHeaders, "Reserved-funds holds are disabled for the middleware launch.");
+  if (blocked) return blocked;
 
   try {
     console.log("💰 Starting wallet-reserve-funds function");

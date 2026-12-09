@@ -13,6 +13,7 @@ import { formatOccasionDate } from '@/lib/dateUtils';
 import { GIFT_VIBE_OPTIONS, type GiftVibe } from '@/lib/giftVibes';
 import { cn } from '@/lib/utils';
 import { getDefaultGiftVariant } from '@/lib/automation';
+import { WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 import { useQueryClient } from '@tanstack/react-query';
 
 interface VIPWelcomeModalProps {
@@ -72,6 +73,8 @@ export const VIPWelcomeModal = ({ open, onComplete }: VIPWelcomeModalProps) => {
   };
 
   const handleAddFunds = async () => {
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
+    if (!WALLET_CHECKOUT_ENABLED) return;
     const amount = customAmount ? parseFloat(customAmount) : selectedAmount;
 
     if (amount < 50) {

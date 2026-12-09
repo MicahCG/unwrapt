@@ -78,6 +78,9 @@ const json = (body: unknown, status = 200) =>
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 
+// PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
+const WALLET_CHECKOUT_ENABLED = false;
+
 const OPENAI_MODEL = Deno.env.get("OPENAI_MODEL") || "gpt-4o-mini";
 const MAX_MESSAGES = 40;
 const MAX_MESSAGE_LENGTH = 2000;
@@ -109,7 +112,13 @@ Call get_wallet_status whenever the user asks about their wallet balance, how mu
 - When explaining a shortfall anywhere (wallet_topup, confirm_scheduled_gift, place_order_now), state both the amount needed and what it's relative to (e.g. "You have $12 available and this gift plus the $7 fee comes to $45, so $33 more covers it") rather than a bare number with no context.
 - Each recipient's scheduled gift (from get_recipients) reports giftCost and paymentMethod. A "wallet" gift is funded by a wallet hold - wallet_topup, confirm_scheduled_gift, and get_wallet_status all apply to it. A "stripe_checkout" gift was scheduled outside this chat and is paid by finishing an external checkout the user already started - you cannot fund, top up, or place that order from chat. If asked about its cost, use giftCost directly instead of saying you can't find it. If asked how to pay it, tell them to use the "Finish payment" option on their dashboard - never offer wallet_topup or treat it as a wallet shortfall.`;
 
-const SYSTEM_PROMPT = `${THEA_GUIDE}
+const MIDDLEWARE_RULES = `## Middleware launch (overrides every wallet, checkout, reserve, top-up, and order instruction below)
+Unwrapt does not hold money, keep a wallet or credits balance, reserve funds, or check out for the user.
+Never call place_order_now, get_wallet_status, or present_ui with wallet_topup. Never say you will order, ship, charge, or hold funds.
+Curated gifts are reminders and ideas. When they want one, give a store link (an Amazon search for the product name) so they buy it themselves.
+You still help with calendar, contacts, occasions, wish lists, and gift ideas.`;
+
+const SYSTEM_PROMPT = `${WALLET_CHECKOUT_ENABLED ? "" : MIDDLEWARE_RULES + "\n\n"}${THEA_GUIDE}
 
 ${CHAT_GUIDE}
 
@@ -3001,7 +3010,8 @@ const handleConfirmScheduledGift = async (
     delivery_date: deliveryDate,
     // The user approved this exact gift in chat; the lifecycle job charges and orders it in its window.
     status: "approved",
-    automation_enabled: true,
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
+    automation_enabled: WALLET_CHECKOUT_ENABLED,
     payment_status: "unpaid",
     wallet_reserved: false,
   };
@@ -3035,7 +3045,9 @@ const handleConfirmScheduledGift = async (
       timing,
       confirmationCopy: placeDecision.confirmationCopy,
       feasible: placeDecision.feasible,
-      funding: await holdGiftFunds(authClient, userId, existing.id, product.price),
+      funding: WALLET_CHECKOUT_ENABLED
+        ? await holdGiftFunds(authClient, userId, existing.id, product.price)
+        : { held: false as const, needed: 0, available: 0, cost: product.price, reservedApplied: 0 },
     };
   }
 
@@ -3058,7 +3070,9 @@ const handleConfirmScheduledGift = async (
     timing,
     confirmationCopy: placeDecision.confirmationCopy,
     feasible: placeDecision.feasible,
-    funding: await holdGiftFunds(authClient, userId, inserted.id, product.price),
+    funding: WALLET_CHECKOUT_ENABLED
+      ? await holdGiftFunds(authClient, userId, inserted.id, product.price)
+      : { held: false as const, needed: 0, available: 0, cost: product.price, reservedApplied: 0 },
   };
 };
 
@@ -4218,7 +4232,7 @@ Use the whole conversation, not just the last message. Return JSON only:
           const confirmFallbackProduct = typeof confirmProductIdArg === "string" ? seenProducts.get(confirmProductIdArg) ?? null : null;
           const result = await handleConfirmScheduledGift(authClient, user.id, confirmArgs, conversationId, confirmFallbackProduct);
           writes.push({ tool: toolName, ...result });
-          const topUp = topUpUiFromConfirm(result);
+          const topUp = WALLET_CHECKOUT_ENABLED ? topUpUiFromConfirm(result) : null;
           if (topUp) presentedUi.push(topUp);
           recordToolSideEffects(toolName, result);
           toolContent = result;
@@ -4227,12 +4241,24 @@ Use the whole conversation, not just the last message. Return JSON only:
           writes.push({ tool: toolName, ...result });
           toolContent = result;
         } else if (toolName === "place_order_now") {
+          // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
+          if (!WALLET_CHECKOUT_ENABLED) {
+            toolContent = {
+              ok: false,
+              code: "PHASE2_DISABLED",
+              confirmationCopy: "I can't place that order. Unwrapt doesn't check out. Offer an Amazon search link for the gift so they can buy it themselves.",
+            };
+          } else {
           const result = await handlePlaceOrderNow(authClient, user.id, args as { scheduledGiftId?: string; recipientId?: string });
           writes.push({ tool: toolName, ...result });
           recordToolSideEffects(toolName, result);
           toolContent = result;
+          }
         } else if (toolName === "get_wallet_status") {
-          toolContent = await handleGetWalletStatus(authClient, user.id);
+          // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
+          toolContent = WALLET_CHECKOUT_ENABLED
+            ? await handleGetWalletStatus(authClient, user.id)
+            : { ok: false, error: "There is no wallet. Do not quote a balance. Point them at a store link." };
         } else if (toolName === "present_ui") {
           let recipientLookup: { id: string; name: string } | null = null;
           const needsRecipient = args.module === "edit_recipient" || args.module === "wallet_topup" || args.module === "gift_progress";
@@ -4243,6 +4269,9 @@ Use the whole conversation, not just the last message. Return JSON only:
           let result: { ok: true; ui: ChatUiModule } | { ok: false; error: string };
           if (args.module === "recipient_status") {
             result = await buildRecipientStatusUi(authClient, user.id, args as { recipientId?: unknown; recipientIds?: unknown });
+          } else if (!WALLET_CHECKOUT_ENABLED && args.module === "wallet_topup") {
+            // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
+            result = { ok: false, error: "Wallet top-ups are disabled. Give a store link instead of collecting payment." };
           } else if (args.module === "wallet_topup" || args.module === "gift_progress") {
             result = recipientLookup
               ? await (args.module === "wallet_topup" ? buildWalletTopUpUi : buildGiftProgressUi)(authClient, user.id, recipientLookup)

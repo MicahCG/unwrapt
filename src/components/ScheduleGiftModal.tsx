@@ -17,6 +17,7 @@ import { getGiftRecommendations, type GiftCatalogItem } from '@/lib/giftCatalog'
 import { ProductImage } from '@/components/dashboard/TheaChatCards';
 import { AddFundsModal } from '@/components/wallet/AddFundsModal';
 import { U } from '@/components/unwrapt2/theme';
+import { WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 import type { RecipientRecord } from '@/lib/giftStatus';
 
 type ScheduleRecipient = RecipientRecord & {
@@ -179,21 +180,22 @@ const ScheduleGiftModal: React.FC<ScheduleGiftModalProps> = ({ recipient, isOpen
       if (error || !data?.success || typeof data.totalCost !== 'number') return null;
       return data.totalCost as number;
     },
-    enabled: isOpen && isVip && !!product && price > 0 && addressComplete,
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
+    enabled: WALLET_CHECKOUT_ENABLED && isOpen && isVip && !!product && price > 0 && addressComplete,
     staleTime: 5 * 60 * 1000,
     retry: 0,
   });
   const totalCost = quote ?? price + SERVICE_FEE;
   const shippingAndTax = Math.max(0, Math.round((totalCost - price - SERVICE_FEE) * 100) / 100);
   const giftWithFee = price + SERVICE_FEE;
-  const payFromWallet = isVip && availableBalance != null && availableBalance >= totalCost && price > 0;
+  const payFromWallet = WALLET_CHECKOUT_ENABLED && isVip && availableBalance != null && availableBalance >= totalCost && price > 0;
   // A VIP whose wallet just can't cover this one gift - surfaced so checkout isn't a silent
   // default with no mention that topping up the wallet is the other option.
-  const walletShortfall = isVip && price > 0 && availableBalance != null && availableBalance < totalCost;
+  const walletShortfall = WALLET_CHECKOUT_ENABLED && isVip && price > 0 && availableBalance != null && availableBalance < totalCost;
   const missing = [
     !payingForGiftId && !product && 'a gift',
     !payingForGiftId && (!occasionDate || isPast) && 'an upcoming date',
-    !hasFullAddress(address) && 'a shipping address',
+    WALLET_CHECKOUT_ENABLED && !hasFullAddress(address) && 'a shipping address',
   ].filter(Boolean) as string[];
 
   const invalidate = useCallback(() => {
@@ -289,6 +291,18 @@ const ScheduleGiftModal: React.FC<ScheduleGiftModalProps> = ({ recipient, isOpen
       const markSuccess = () =>
         sessionStorage.setItem('giftScheduledSuccess', JSON.stringify({ recipientId: recipient.id, timestamp: Date.now() }));
 
+      // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
+      if (!WALLET_CHECKOUT_ENABLED) {
+        markSuccess();
+        invalidate();
+        toast({
+          title: `Reminder saved for ${first}`,
+          description: `${product.name} stays on the list. Buy it yourself when you’re ready.`,
+        });
+        onClose();
+        return;
+      }
+
       if (payFromWallet) {
         // Hold the full amount (price + real shipping/tax + service fee) first, so the charge
         // matches the preview; fulfillment then spends that hold.
@@ -363,9 +377,11 @@ const ScheduleGiftModal: React.FC<ScheduleGiftModalProps> = ({ recipient, isOpen
       ? 'Save address and pay'
       : missing.length
         ? `Add ${missing[0]}`
-        : payFromWallet
-          ? `Schedule · ${money(totalCost)} from wallet`
-          : `Schedule and pay ${money(price)}`;
+        : !WALLET_CHECKOUT_ENABLED
+          ? 'Save reminder'
+          : payFromWallet
+            ? `Schedule · ${money(totalCost)} from wallet`
+            : `Schedule and pay ${money(price)}`;
 
   // Steps already past for a near date happen right away rather than on a date that's gone.
   const todayIso = format(new Date(), 'yyyy-MM-dd');
@@ -565,7 +581,15 @@ const ScheduleGiftModal: React.FC<ScheduleGiftModalProps> = ({ recipient, isOpen
                 )}
               </section>
 
-              {!payingForGiftId && product && (
+              {!payingForGiftId && product && !WALLET_CHECKOUT_ENABLED && (
+                <p className="px-1 text-[12px] leading-5" style={{ color: U.textSecondary }}>
+                  I’ll remind you. When you want to buy {product.name},{' '}
+                  <a href={`https://www.amazon.com/s?k=${encodeURIComponent(product.name)}`} target="_blank" rel="noopener noreferrer" className="font-semibold underline" style={{ color: U.accent }}>
+                    shop it on Amazon
+                  </a>.
+                </p>
+              )}
+              {!payingForGiftId && product && WALLET_CHECKOUT_ENABLED && (
                 <p className="px-1 text-[12px] leading-5" style={{ color: U.textSecondary }}>
                   {payFromWallet ? (
                     `${money(giftWithFee)} (gift + service fee)${shippingAndTax > 0 ? ` plus about ${money(shippingAndTax)} shipping & tax` : ''} comes from your available gift wallet balance (${money(availableBalance ?? walletBalance)}). Other gifts' holds are not used.`
@@ -627,7 +651,8 @@ const ScheduleGiftModal: React.FC<ScheduleGiftModalProps> = ({ recipient, isOpen
         </div>
       </SheetContent>
     </Sheet>
-    {showAddFunds && (
+    {/* PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120. */}
+    {WALLET_CHECKOUT_ENABLED && showAddFunds && (
       <AddFundsModal isOpen={showAddFunds} onClose={() => setShowAddFunds(false)} currentBalance={availableBalance ?? walletBalance} />
     )}
     </>

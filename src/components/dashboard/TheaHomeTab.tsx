@@ -39,6 +39,7 @@ import { VoiceDictateButton } from '@/components/dashboard/VoiceDictateButton';
 import { useSpeechDictation } from '@/hooks/useSpeechDictation';
 import { resumeGiftPayment } from '@/lib/giftPayment';
 import { calculateGiftCost, getAvailableBalance, getGiftReservedAmount, holdGiftFunds, notifyWalletChanged, startGiftTopUp, takePendingWalletHold } from '@/lib/wallet';
+import { externalStoreUrl, WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 import { formatGiftTimingLine, giftOrderTiming } from '@/lib/giftTiming';
 import {
   WalletHoldSuccessModal,
@@ -611,6 +612,11 @@ const TheaHomeTab: React.FC<TheaHomeTabProps> = ({
   useEffect(() => {
     if (history === 'loading' || !recipientsLoaded || !seeded.current || walletHoldApplied.current) return;
     walletHoldApplied.current = true;
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
+    if (!WALLET_CHECKOUT_ENABLED) {
+      takePendingWalletHold();
+      return;
+    }
     const pending = takePendingWalletHold();
     if (!pending) return;
     const first = pending.recipientName.split(' ')[0] || pending.recipientName;
@@ -696,7 +702,7 @@ const TheaHomeTab: React.FC<TheaHomeTabProps> = ({
       const firstImport = Boolean(found?.people.length) || !lastSync;
       const people = added === 1 ? 'person' : 'people';
       const content = firstImport
-        ? `I've imported the other ${added === 1 ? 'person' : `${added} people`} from ${found?.sourceLabel || 'your calendar'}, so I can automate their gifts too. You can always see and reference them in your calendar. I'll keep my focus on dates in the next 30 days, and you can ask me about anyone further out. If someone's missing, just tell me and I'll add them.`
+        ? `I've imported the other ${added === 1 ? 'person' : `${added} people`} from ${found?.sourceLabel || 'your calendar'}, so I can remember their dates too. You can always see and reference them in your calendar. I'll keep my focus on dates in the next 30 days, and you can ask me about anyone further out. If someone's missing, just tell me and I'll add them.`
         : `I found ${added} new ${people} in your calendar and added them. You'll see them in your calendar, and I'll bring them up as their dates get close.`;
       setMessages((current) => [...current, { role: 'assistant', content }]);
       void trackProductEvent('dashboard_calendar_remaining_imported', { count: added });
@@ -707,6 +713,8 @@ const TheaHomeTab: React.FC<TheaHomeTabProps> = ({
   // wallet_topup card immediately — don't wait for "did we pay for Ulan?".
   const unpaidNudgeStarted = useRef(false);
   useEffect(() => {
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
+    if (!WALLET_CHECKOUT_ENABLED) return;
     if (history === 'loading' || !recipientsLoaded || !seeded.current || unpaidNudgeStarted.current) return;
     if (!user?.id) return;
 
@@ -895,7 +903,7 @@ const TheaHomeTab: React.FC<TheaHomeTabProps> = ({
       );
       // Payment / "did we pay" asks should open the wallet card, not only prose.
       let ensured = statusEnsured;
-      if (looksLikePaymentIntent(trimmed) && !statusEnsured.ui.some((m) => m.module === 'wallet_topup')) {
+      if (WALLET_CHECKOUT_ENABLED && looksLikePaymentIntent(trimmed) && !statusEnsured.ui.some((m) => m.module === 'wallet_topup')) {
         const available = user?.id ? await getAvailableBalance(user.id).catch(() => 0) : 0;
         const provisional = ensureWalletTopUpUi(trimmed, statusEnsured.reply, statusEnsured.ui, recipients, available);
         const topUp = provisional.ui.find((m): m is WalletTopUpModule => m.module === 'wallet_topup');
@@ -1003,6 +1011,8 @@ const TheaHomeTab: React.FC<TheaHomeTabProps> = ({
   };
 
   const topUp = (mod: WalletTopUpModule, amount: number) => {
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
+    if (!WALLET_CHECKOUT_ENABLED) return Promise.resolve();
     void trackProductEvent('dashboard_thea_wallet_topup_started', { amount });
     const gift = giftsById.get(mod.scheduledGiftId);
     return startGiftTopUp(amount, {
@@ -1014,6 +1024,8 @@ const TheaHomeTab: React.FC<TheaHomeTabProps> = ({
   };
 
   const holdFromBalance = async (mod: WalletTopUpModule) => {
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
+    if (!WALLET_CHECKOUT_ENABLED) return false;
     const hold = await holdGiftFunds(mod.scheduledGiftId);
     if (hold.held) {
       await queryClient.invalidateQueries({ queryKey: ['recipients'] });
@@ -1032,6 +1044,12 @@ const TheaHomeTab: React.FC<TheaHomeTabProps> = ({
   // "Finish payment" / "Add funds" chips fund the gift from the wallet right here in chat.
   const showWalletTopUp = async (item: BriefingItem) => {
     const gift = item.giftId ? giftsById.get(item.giftId) : undefined;
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
+    if (!WALLET_CHECKOUT_ENABLED) {
+      const giftTitle = gift?.gift_type || gift?.gift_description || 'a gift';
+      window.open(externalStoreUrl(giftTitle), '_blank', 'noopener,noreferrer');
+      return;
+    }
     if (!gift?.id) {
       onOpenRecipient(item.recipientId, 'open');
       return;

@@ -9,6 +9,7 @@ import { U } from './theme';
 import { cleanName } from '@/lib/utils';
 import { formatOccasionDate, getDaysUntil } from '@/lib/dateUtils';
 import { createFulfillmentRoute, type FulfillmentRoute } from '@/lib/fulfillment';
+import { openExternalStore, WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 import { trackProductEvent } from '@/lib/productAnalytics';
 import type { Database } from '@/integrations/supabase/types';
 
@@ -44,6 +45,11 @@ export const ApprovalScreen: React.FC<ApprovalScreenProps> = ({ gift, recipient,
   const giftTitle = gift?.gift_description || gift?.gift_type || 'A thoughtful gift';
 
   const approve = async () => {
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
+    if (!WALLET_CHECKOUT_ENABLED) {
+      openExternalStore(giftTitle);
+      return;
+    }
     if (!user || !gift?.id) return;
     setActiveAction('exact_gift');
     try {

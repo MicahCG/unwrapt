@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { formatHeldFundsStatus } from '@/lib/giftTiming';
 import { assessReservation } from '@/lib/reservedFunds';
+import { externalStoreUrl, WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 
 interface GiftDetailsModalProps {
   gift: any;
@@ -82,6 +83,8 @@ const GiftDetailsModal: React.FC<GiftDetailsModalProps> = ({ gift, isOpen, onClo
   };
 
   const handlePlaceOrderNow = async () => {
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
+    if (!WALLET_CHECKOUT_ENABLED) return;
     if (!user || !gift?.id) return;
 
     setIsPlacingOrder(true);
@@ -218,8 +221,8 @@ const GiftDetailsModal: React.FC<GiftDetailsModalProps> = ({ gift, isOpen, onClo
               </Badge>
             </div>
 
-            {/* Place Order Now - for paid but unordered gifts */}
-            {isPaidButNotOrdered && (
+            {/* PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120. */}
+            {WALLET_CHECKOUT_ENABLED && isPaidButNotOrdered && (
               <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
                 <div className="flex items-center justify-between gap-3">
                   <div>
@@ -239,6 +242,16 @@ const GiftDetailsModal: React.FC<GiftDetailsModalProps> = ({ gift, isOpen, onClo
                   </Button>
                 </div>
               </div>
+            )}
+            {!WALLET_CHECKOUT_ENABLED && (gift?.gift_type || gift?.gift_description) && (
+              <a
+                href={externalStoreUrl(gift.gift_description || gift.gift_type || 'gift')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block rounded-lg bg-[#2A2520] px-4 py-3 text-center text-sm font-semibold text-white"
+              >
+                Shop this gift
+              </a>
             )}
 
             {/* Gift Preview */}

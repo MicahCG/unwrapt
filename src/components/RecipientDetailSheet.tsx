@@ -5,6 +5,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { placeGiftOrderNow } from '@/lib/placeOrder';
+import { externalStoreUrl, WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -222,7 +223,8 @@ const RecipientDetailSheet: React.FC<RecipientDetailSheetProps> = ({
                     </div>
                   </div>
                 )}
-                {status.key === 'ready_to_order' && gift.id && (
+                {/* PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120. */}
+                {WALLET_CHECKOUT_ENABLED && status.key === 'ready_to_order' && gift.id && (
                   <button
                     type="button"
                     onClick={(event) => { event.stopPropagation(); setOrderTarget(gift); }}
@@ -231,7 +233,18 @@ const RecipientDetailSheet: React.FC<RecipientDetailSheetProps> = ({
                     <Package className="h-4 w-4" /> Place order now
                   </button>
                 )}
-                {needsPaymentOnly && (
+                {!WALLET_CHECKOUT_ENABLED && (gift.gift_description || gift.gift_type) && (
+                  <a
+                    href={externalStoreUrl(gift.gift_description || gift.gift_type || 'gift')}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(event) => event.stopPropagation()}
+                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-[14px] bg-[#2A2520] px-4 py-3 text-[13px] font-semibold text-white"
+                  >
+                    Shop this gift
+                  </a>
+                )}
+                {WALLET_CHECKOUT_ENABLED && needsPaymentOnly && (
                   <button
                     type="button"
                     onClick={(event) => { event.stopPropagation(); onResumeGift(gift, recipient); }}

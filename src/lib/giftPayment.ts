@@ -1,5 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import { isWalletGift, type GiftRecord, type RecipientRecord } from '@/lib/giftStatus';
+import { WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 
 export function hasCompleteShippingAddress(recipient: Pick<RecipientRecord, 'street' | 'city' | 'state' | 'zip_code'>) {
   return Boolean(recipient.street && recipient.city && recipient.state && recipient.zip_code);
@@ -23,6 +24,10 @@ export async function resumeGiftPayment(
   recipient: Pick<RecipientRecord, 'name' | 'street' | 'city' | 'state' | 'zip_code' | 'country'>
 ): Promise<string> {
   if (!gift.id) throw new Error('Gift is missing an id');
+  // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
+  if (!WALLET_CHECKOUT_ENABLED) {
+    throw new Error('Gift checkout is disabled. Open the gift at the store instead.');
+  }
 
   const priceMatch = gift.price_range?.match(/\$?(\d+\.?\d*)/);
   const productPrice = gift.estimated_cost ?? (priceMatch ? parseFloat(priceMatch[1]) : 0);

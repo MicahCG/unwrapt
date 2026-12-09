@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 
 const SERVICE_FEE = 7; // $7 service fee per gift
 
@@ -152,6 +153,10 @@ export type GiftHold =
  * An existing pending hold on the same gift is reallocated toward the new price.
  */
 export const holdGiftFunds = async (scheduledGiftId: string): Promise<GiftHold> => {
+  // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
+  if (!WALLET_CHECKOUT_ENABLED) {
+    return { held: false, needed: 0, available: 0, reservedApplied: 0, shortfall: 0 };
+  }
   const { data, error } = await supabase.functions.invoke('wallet-reserve-funds', {
     body: { scheduledGiftId, approve: true },
   });
@@ -199,6 +204,10 @@ export const takePendingWalletHold = (): PendingWalletHold | null => {
 
 /** Opens Stripe checkout for a wallet top-up that returns to Thea's chat to fund this gift. */
 export const startGiftTopUp = async (amount: number, gift: Omit<PendingWalletHold, 'savedAt'>): Promise<void> => {
+  // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
+  if (!WALLET_CHECKOUT_ENABLED) {
+    throw new Error('Wallet top-ups are disabled. Shop the gift at the store instead.');
+  }
   try {
     localStorage.setItem(LS_PENDING_WALLET_HOLD, JSON.stringify({ ...gift, savedAt: Date.now() }));
   } catch {

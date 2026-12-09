@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.0";
 import Stripe from "https://esm.sh/stripe@14.21.0";
+import { WALLET_CHECKOUT_ENABLED } from "../_shared/phase2Wallet.ts";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
   apiVersion: "2023-10-16",
@@ -43,6 +44,11 @@ serve(async (req) => {
         
         // Handle gift payment
         if (transactionType === "gift_payment") {
+          // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
+          if (!WALLET_CHECKOUT_ENABLED) {
+            console.log("PHASE-2: skipping gift payment fulfillment");
+            break;
+          }
           const scheduledGiftId = session.metadata?.scheduled_gift_id;
           const userId = session.metadata?.user_id;
           
@@ -130,6 +136,11 @@ serve(async (req) => {
 
         // Handle wallet deposit
         if (transactionType === "wallet_deposit") {
+          // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
+          if (!WALLET_CHECKOUT_ENABLED) {
+            console.log("PHASE-2: skipping wallet deposit");
+            break;
+          }
           const userId = session.metadata?.user_id;
           const amount = parseFloat(session.metadata?.amount || "0");
           

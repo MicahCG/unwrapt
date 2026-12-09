@@ -12,6 +12,7 @@ import { MobileShell, Display, PrimaryButton } from '@/components/unwrapt2/Mobil
 import { TheaCharacter } from '@/components/unwrapt2/TheaCharacter';
 import { U } from '@/components/unwrapt2/theme';
 import { peekPendingGiftResume } from '@/lib/postSubscribeResume';
+import { WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
 
 type PaymentType = 'subscription' | 'wallet' | 'gift' | 'unknown';
 
@@ -254,6 +255,13 @@ const PaymentSuccess = () => {
       return;
     }
 
+    // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
+    if (!WALLET_CHECKOUT_ENABLED && (paymentType === 'wallet' || paymentType === 'gift')) {
+      setIsVerifying(false);
+      setVerificationComplete(true);
+      return;
+    }
+
     const processVerification = async () => {
       // Wait for paymentType to be determined from URL params
       if (paymentType === 'unknown') {
@@ -321,6 +329,19 @@ const PaymentSuccess = () => {
 
   const pendingResume = peekPendingGiftResume();
   const resumeFirst = pendingResume?.recipientName?.trim().split(/\s+/)[0];
+
+  if (!WALLET_CHECKOUT_ENABLED && (paymentType === 'wallet' || paymentType === 'gift')) {
+    return (
+      <MobileShell glow contentClassName="px-6 pt-16 pb-6 flex flex-col items-center text-center">
+        <TheaCharacter size="large" pose="basic" speaking={false} />
+        <Display className="mt-6 text-[28px]">Checkout is paused</Display>
+        <p className="mt-3 max-w-[320px] text-[15px] leading-6" style={{ color: U.textSecondary }}>
+          Unwrapt doesn’t hold a balance or place gift orders. Your membership is separate.
+        </p>
+        <PrimaryButton className="mt-8" onClick={handleGoHome}>Back home</PrimaryButton>
+      </MobileShell>
+    );
+  }
 
   // On-brand VIP success — Thea celebrating, warm ivory/espresso, resume gift chat.
   if (paymentType === 'subscription' || paymentType === 'unknown') {
