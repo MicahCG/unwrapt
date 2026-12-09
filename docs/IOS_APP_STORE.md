@@ -82,9 +82,11 @@ Support URL: `https://www.unwrapt.io/support` (same page as `/contact`). Email: 
 Password sign-in is hidden unless `VITE_REVIEW_DEMO_EMAIL` is set on the iOS build. It accepts only that address. The password is not in the repo.
 
 1. In Supabase Auth, enable the Email provider and create the user with a password.
-2. Set `profiles.subscription_tier` to `vip` and `subscription_status` to `active` for that user (or let the app call the existing `grant-vip` function after sign-in).
-3. Set `VITE_REVIEW_DEMO_EMAIL` to that address for the archive.
-4. Paste the email and password into App Store Connect review notes. Do not commit the password.
+2. Set `profiles.subscription_tier` to `vip` and `subscription_status` to `active` for that user. After sign-in the app also calls `grant-vip`, which grants VIP only when the signed-in email matches the Supabase secret `REVIEW_DEMO_EMAIL` (same address as `VITE_REVIEW_DEMO_EMAIL`). Set that secret before relying on the call:
+   `supabase secrets set REVIEW_DEMO_EMAIL=review@unwrapt.io`
+3. `grant-vip` has `verify_jwt = true`. The public anon key still reaches the function, and the function rejects it. Internal scripts must send `Authorization: Bearer <service role key>`. Stripe and RevenueCat do not use this function; they update `profiles` from their own webhooks.
+4. Set `VITE_REVIEW_DEMO_EMAIL` to that address for the archive.
+5. Paste the email and password into App Store Connect review notes. Do not commit the password.
 
 ## Sign in with Apple revocation
 

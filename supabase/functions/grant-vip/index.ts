@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.8";
+import { decideGrantVip, type GrantActor } from "../_shared/grantVipAuth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -22,17 +23,35 @@ Deno.serve(async (req: Request) => {
     }
 
     const body = await req.json().catch(() => ({}));
-    const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
-    if (!email) {
-      return new Response(JSON.stringify({ success: false, error: "email required" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
+    const requestedEmail = typeof body?.email === "string" ? body.email : "";
+    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
 
     const admin = createClient(supabaseUrl, serviceKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
+
+    let actor: GrantActor = { kind: "anonymous" };
+    if (token && token === serviceKey) {
+      actor = { kind: "service" };
+    } else if (token) {
+      const { data: userData } = await admin.auth.getUser(token);
+      if (userData?.user) {
+        actor = { kind: "user", email: userData.user.email ?? null };
+      }
+    }
+
+    const decision = decideGrantVip({
+      actor,
+      requestedEmail,
+      reviewDemoEmail: Deno.env.get("REVIEW_DEMO_EMAIL"),
+    });
+    if (!decision.ok) {
+      return new Response(JSON.stringify({ success: false, error: decision.error }), {
+        status: decision.status,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const email = decision.email;
 
     // Prefer profiles.email; fall back to auth user id lookup.
     let { data: profile, error: profileError } = await admin

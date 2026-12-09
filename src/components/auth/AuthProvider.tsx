@@ -285,8 +285,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (error) {
       throw new Error('That email or password didn’t work.');
     }
-    // Existing grant-vip marks this account VIP so SubscribeGate opens. Failure is non-blocking
-    // if the profile was already set to vip in Supabase.
+    // grant-vip accepts this only when the signed-in email matches the server
+    // secret REVIEW_DEMO_EMAIL. Failure is non-blocking if the profile is already VIP.
     await supabase.functions.invoke('grant-vip', { body: { email: email.trim().toLowerCase() } }).catch((grantError) => {
       console.warn('Review account VIP grant did not run', grantError);
     });
