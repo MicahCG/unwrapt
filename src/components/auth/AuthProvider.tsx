@@ -7,6 +7,7 @@ import { NATIVE_AUTH_CALLBACK, isNativeApp } from '@/lib/native';
 import { openExternalAuthUrl } from '@/lib/nativeBootstrap';
 import { logoutIapUser } from '@/lib/iap';
 import { isReviewDemoEmail } from '@/lib/reviewDemo';
+import { maybeTrackSignupCompleted } from '@/lib/productAnalytics';
 
 interface AuthContextType {
   user: User | null;
@@ -104,6 +105,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // Clear rate limit flag on successful auth
       if (session?.user) {
         setIsRateLimited(false);
+        if (event === 'SIGNED_IN') maybeTrackSignupCompleted(session.user);
       }
       
       // Clean up URL only after successful authentication and only if safe to do so

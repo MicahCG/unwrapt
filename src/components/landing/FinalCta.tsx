@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { TheaCharacter } from "@/components/unwrapt2/TheaCharacter";
-import { APP_ORIGIN } from "@/seo/site";
+import { AppEntryLink } from "@/components/marketing/AppEntryLink";
 
 type FinalCtaProps = {
   onCtaClick?: () => void;
@@ -23,14 +23,13 @@ const FinalCta = ({ onCtaClick }: FinalCtaProps) => {
         <p className="mb-10 text-base text-[#6B5D4D] md:text-lg">
           Add the people you want remembered. Thea suggests the gift, and you decide before it is purchased.
         </p>
-        <a
-          href={APP_ORIGIN}
+        <AppEntryLink
           onClick={onCtaClick}
           className="inline-flex rounded-full bg-[#8B7355] px-12 py-4 text-lg font-medium text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3D3428]"
         >
           Get started
           <ArrowRight className="ml-2 h-5 w-5" aria-hidden="true" />
-        </a>
+        </AppEntryLink>
         </div>
       </div>
     </section>

@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Logo } from "@/components/ui/logo";
-import { APP_ORIGIN, PRIMARY_NAV } from "@/seo/site";
+import { PRIMARY_NAV } from "@/seo/site";
+import { AppEntryLink } from "@/components/marketing/AppEntryLink";
 
 const linkClass =
   "rounded-sm text-sm tracking-wide text-[#6B5D4D] underline-offset-4 hover:text-[#3D3428] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8B7355]";
@@ -91,12 +92,11 @@ export function PublicNav({ overlay = false }: { overlay?: boolean }) {
               ))}
             </ul>
           </details>
-          <a
-            href={APP_ORIGIN}
+          <AppEntryLink
             className="rounded-full bg-[#8B7355] px-4 py-2.5 text-sm font-medium text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3D3428] sm:px-6"
           >
             Get started
-          </a>
+          </AppEntryLink>
         </div>
       </div>
     </div>

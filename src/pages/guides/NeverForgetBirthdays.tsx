@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import SEOHead from "@/components/seo/SEOHead";
 import { PublicChrome, RelatedLinks, UpdatedLine } from "@/components/marketing/PublicChrome";
-import { APP_ORIGIN, PUBLIC_CONTENT_UPDATED, PUBLIC_CONTENT_UPDATED_LABEL } from "@/seo/site";
+import { PUBLIC_CONTENT_UPDATED, PUBLIC_CONTENT_UPDATED_LABEL } from "@/seo/site";
+import { AppEntryLink } from "@/components/marketing/AppEntryLink";
 
 const NeverForgetBirthdays = () => (
   <PublicChrome>
@@ -92,12 +93,11 @@ const NeverForgetBirthdays = () => (
       </p>
 
       <p className="mt-10">
-        <a
-          href={APP_ORIGIN}
+        <AppEntryLink
           className="inline-flex rounded-full border border-[#D2B887] bg-[#8B7355] px-6 py-3 text-sm font-medium text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3D3428]"
         >
           Continue at app.unwrapt.io
-        </a>
+        </AppEntryLink>
       </p>
       <RelatedLinks
         links={[

@@ -6,6 +6,7 @@ import { UserPlus, ArrowLeft, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import OnboardingFlow from '@/components/OnboardingFlow';
 import { useAuth } from '@/components/auth/AuthProvider';
+import { appEntryUrl } from '@/lib/productAnalytics';
 
 const Onboarding = () => {
   const navigate = useNavigate();
@@ -17,13 +18,13 @@ const Onboarding = () => {
     
     if (!loading && !user) {
       console.log('🔧 Onboarding: No user found, redirecting to login');
-      window.location.href = 'https://app.unwrapt.io';
+      window.location.href = appEntryUrl();
     }
   }, [user, loading]);
 
   const handleBackToDashboard = () => {
     console.log('🔧 Onboarding: Navigating back to dashboard');
-    window.location.href = 'https://app.unwrapt.io';
+    window.location.href = appEntryUrl();
   };
 
   // Show loading state while checking auth

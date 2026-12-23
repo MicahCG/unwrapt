@@ -13,6 +13,8 @@ import { TheaCharacter } from '@/components/unwrapt2/TheaCharacter';
 import { U } from '@/components/unwrapt2/theme';
 import { peekPendingGiftResume } from '@/lib/postSubscribeResume';
 import { WALLET_CHECKOUT_ENABLED } from '@/lib/middlewareLaunch';
+import { trackProductEvent } from '@/lib/productAnalytics';
+import { isNativeApp } from '@/lib/native';
 
 type PaymentType = 'subscription' | 'wallet' | 'gift' | 'unknown';
 
@@ -64,6 +66,20 @@ const PaymentSuccess = () => {
 
       if (profile?.subscription_tier === 'vip') {
         console.log('PaymentSuccess: User is VIP, subscription confirmed via profile check');
+        const sessionId =
+          searchParams.get('session_id') ||
+          searchParams.get('checkout_session_id') ||
+          'native';
+        const dedupeKey = `unwrapt_subscription_completed:${sessionId}`;
+        if (localStorage.getItem(dedupeKey) !== 'true') {
+          localStorage.setItem(dedupeKey, 'true');
+          const source = localStorage.getItem('unwrapt_checkout_source') === 'onboarding' ? 'onboarding' : 'gate';
+          void trackProductEvent('subscription_completed', {
+            source,
+            platform: isNativeApp() ? 'ios' : 'web',
+          });
+          localStorage.setItem('unwrapt_onboarding_reached_pay', 'true');
+        }
         setVerificationComplete(true);
         setShowConfetti(true);
         await invalidateQueries();
@@ -244,6 +260,7 @@ const PaymentSuccess = () => {
     const onboardingFlag = localStorage.getItem('onboardingPaymentFlow');
     if (onboardingFlag === 'true') {
       setIsFromOnboarding(true);
+      localStorage.setItem('unwrapt_checkout_source', 'onboarding');
       localStorage.removeItem('onboardingPaymentFlow');
     }
 

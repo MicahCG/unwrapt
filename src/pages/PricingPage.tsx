@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import SEOHead from "@/components/seo/SEOHead";
 import { PublicChrome, RelatedLinks, UpdatedLine } from "@/components/marketing/PublicChrome";
-import { APP_ORIGIN, PUBLIC_CONTENT_UPDATED, PUBLIC_CONTENT_UPDATED_LABEL, VIP_WEB_PRICE_LABEL } from "@/seo/site";
+import { PUBLIC_CONTENT_UPDATED, PUBLIC_CONTENT_UPDATED_LABEL, VIP_WEB_PRICE_LABEL } from "@/seo/site";
+import { AppEntryLink } from "@/components/marketing/AppEntryLink";
 
 const PricingPage = () => (
   <PublicChrome>
@@ -34,12 +35,11 @@ const PricingPage = () => (
           <li>Each idea opens in a store. Unwrapt does not check out.</li>
           <li>On-device reminders before dates you save, if you allow notifications.</li>
         </ul>
-        <a
-          href={APP_ORIGIN}
+        <AppEntryLink
           className="mt-8 inline-flex rounded-full bg-[#8B7355] px-6 py-3 text-sm font-medium text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3D3428]"
         >
           Continue at app.unwrapt.io
-        </a>
+        </AppEntryLink>
       </section>
 
       <h2 className="mt-12 font-serif text-3xl text-[#3D3428]">The gift is not charged here</h2>

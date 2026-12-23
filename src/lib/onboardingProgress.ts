@@ -1,5 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import { normalizeRecipientName } from '@/lib/dateUtils';
+import { trackRecipientAdded } from '@/lib/productAnalytics';
 
 /** Screens tracked on profiles.onboarding_step. */
 export type OnboardingStep =
@@ -138,6 +139,10 @@ export async function upsertDraftRecipient(
     console.error('Failed to insert draft recipient', error);
     return null;
   }
+  const source = person.fromCalendar
+    ? ((person.sourceLabel || '').toLowerCase().includes('contact') ? 'contacts' : 'calendar')
+    : 'manual';
+  void trackRecipientAdded(source);
   return inserted?.id ?? null;
 }
 

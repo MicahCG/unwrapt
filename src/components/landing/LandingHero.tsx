@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import PaperDust from "@/components/landing/PaperDust";
 import { TheaFigure } from "@/components/unwrapt2/TheaFigure";
-import { APP_ORIGIN } from "@/seo/site";
+import { AppEntryLink } from "@/components/marketing/AppEntryLink";
 
 type LandingHeroProps = {
   onCtaClick?: () => void;
@@ -36,14 +36,13 @@ const LandingHero = ({ onCtaClick }: LandingHeroProps) => {
             </span>
             Meet Thea, your gifting assistant.
           </p>
-          <a
-            href={APP_ORIGIN}
+          <AppEntryLink
             onClick={onCtaClick}
             className="mb-14 rounded-full bg-[#8B7355] px-12 py-4 text-lg font-medium text-white shadow-[0_8px_32px_rgba(139,115,85,0.25)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3D3428]"
           >
             Get started
             <ArrowRight className="ml-2 inline h-5 w-5" aria-hidden="true" />
-          </a>
+          </AppEntryLink>
           <a
             href="#journey"
             className="text-xs uppercase tracking-[0.28em] text-[#8B7355] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8B7355]"

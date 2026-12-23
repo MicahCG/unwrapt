@@ -111,7 +111,7 @@ const UpcomingGiftsManager = () => {
   const processPayment = async (gift: any) => {
     // PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
     if (!WALLET_CHECKOUT_ENABLED) {
-      void openExternalStore(gift?.gift_type || 'gift');
+      void openExternalStore(gift?.gift_type || 'gift', null, 'upcoming');
       setPayingForGift(null);
       return;
     }
