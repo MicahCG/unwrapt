@@ -26,6 +26,7 @@ import ManualHomeTab, { type InlinePanelMode } from '@/components/dashboard/Manu
 import AccountMenu from '@/components/dashboard/AccountMenu';
 import { AUTOPILOT_THRESHOLDS, type BriefingItem } from '@/lib/dashboardBriefing';
 import type { GiftCatalogItem } from '@/lib/giftCatalog';
+import { trackProductEvent } from '@/lib/productAnalytics';
 
 type DashboardTab = 'thea' | 'manual';
 
@@ -64,6 +65,20 @@ const Dashboard = () => {
   const [compactChrome, setCompactChrome] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches,
   );
+  useEffect(() => {
+    if (!user?.id) return;
+    const completedKey = `unwrapt_onboarding_completed:${user.id}`;
+    if (localStorage.getItem(completedKey) === 'true') return;
+    if (
+      localStorage.getItem('unwrapt_onboarding_reached_pay') !== 'true' &&
+      localStorage.getItem('onboardingPaymentFlow') !== 'true'
+    ) {
+      return;
+    }
+    localStorage.setItem(completedKey, 'true');
+    localStorage.removeItem('unwrapt_onboarding_reached_pay');
+    void trackProductEvent('onboarding_completed', { variant: 'middleware' });
+  }, [user?.id]);
   useEffect(() => {
     const mql = window.matchMedia('(max-width: 1023px)');
     const sync = () => setCompactChrome(mql.matches);

@@ -15,6 +15,7 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useQueryClient } from '@tanstack/react-query';
+import { trackRecipientAdded } from '@/lib/productAnalytics';
 
 interface UserMenuProps {
   hideSettings?: boolean;
@@ -250,6 +251,10 @@ const UserMenu: React.FC<UserMenuProps> = ({ hideSettings = false }) => {
       if (insertError) {
         console.error('❌ Error inserting recipients:', insertError);
         throw new Error('Failed to create new recipients');
+      }
+
+      for (let index = 0; index < (insertedRecipients?.length ?? newRecipients.length); index += 1) {
+        void trackRecipientAdded('calendar');
       }
 
       console.log('✅ Successfully imported recipients:', insertedRecipients.length);

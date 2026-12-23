@@ -16,7 +16,7 @@ import { SOURCE_LABEL, type BirthdaySource, type FoundOccasion } from '@/lib/bir
 import { TheaCharacter } from '@/components/unwrapt2/TheaCharacter';
 import { U, toneForIndex, initialsOf } from '@/components/unwrapt2/theme';
 import { format } from 'date-fns';
-import { trackProductEvent } from '@/lib/productAnalytics';
+import { trackProductEvent, trackRecipientAdded } from '@/lib/productAnalytics';
 import GachaReveal from '@/components/onboarding2/GachaReveal';
 import StrongGiftPicks from '@/components/onboarding2/StrongGiftPicks';
 import { clearSkipAgentWelcome, markTheaValueSeen } from '@/lib/funnel';
@@ -1159,6 +1159,7 @@ const AgentOnboardingFlow: React.FC<AgentOnboardingFlowProps> = ({ onComplete })
           notes: person.fromCalendar ? `Imported from ${SOURCE_LABEL[peopleSource].replace('your ', '')} during onboarding` : 'Added during onboarding',
         });
         if (error) console.error('Error creating recipient', person.name, error);
+        else void trackRecipientAdded(person.fromCalendar ? 'calendar' : 'manual');
       }
 
       // Silent defaults + mark setup done so relaunch hits SubscribeGate, not calendar.

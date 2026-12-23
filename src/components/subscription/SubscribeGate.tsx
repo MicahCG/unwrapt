@@ -56,6 +56,7 @@ const SubscribeGate: React.FC = () => {
     try {
       await ensureGiftResumeCached();
       localStorage.setItem('onboardingPaymentFlow', 'true');
+      localStorage.setItem('unwrapt_checkout_source', 'gate');
       void trackProductEvent('subscribe_gate_checkout_started', { platform: native ? 'ios' : 'web' });
       const result = await purchaseVipSubscription();
       if (result.cancelled) {

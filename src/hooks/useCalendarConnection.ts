@@ -17,6 +17,7 @@ import { ToastAction, type ToastActionElement } from '@/components/ui/toast';
 import {
   loadLastSyncAt, loadSeenPeople, planCalendarSync, saveLastSyncAt, saveSeenPeople, shouldRunCalendarSync,
 } from '@/lib/calendarAutoSync';
+import { trackRecipientAdded } from '@/lib/productAnalytics';
 
 export type CalendarCandidate = { key: string; name: string; birthday: string | null; anniversary: string | null; interests?: string[] };
 
@@ -79,6 +80,10 @@ async function insertPeople(userId: string, people: CalendarCandidate[], sourceL
     })))
     .select('id, name');
   if (error) throw error;
+  const source = sourceLabel.toLowerCase().includes('contact') ? 'contacts' : 'calendar';
+  for (let index = 0; index < (data?.length ?? people.length); index += 1) {
+    void trackRecipientAdded(source);
+  }
   return { count: data?.length ?? people.length, rows: (data || []) as Array<{ id: string; name: string }> };
 }
 

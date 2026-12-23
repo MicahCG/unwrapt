@@ -293,7 +293,7 @@ export const AutomationDetailModal: React.FC<AutomationDetailModalProps> = ({
               </Button>
             )}
             {!WALLET_CHECKOUT_ENABLED && (
-              <a href={externalStoreUrl('gift')} target="_blank" rel="noopener noreferrer" onClick={(event) => { event.preventDefault(); void openExternalStore('gift'); }} className="inline-flex items-center rounded-md bg-[#2A2520] px-3 py-2 text-sm font-semibold text-white">
+              <a href={externalStoreUrl('gift')} target="_blank" rel="noopener noreferrer" onClick={(event) => { event.preventDefault(); void openExternalStore('gift', null, 'automation'); }} className="inline-flex items-center rounded-md bg-[#2A2520] px-3 py-2 text-sm font-semibold text-white">
                 Shop this gift
               </a>
             )}

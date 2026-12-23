@@ -147,6 +147,10 @@ const MiddlewareOnboarding: React.FC<MiddlewareOnboardingProps> = ({ onComplete,
         if (params.get('calendar') === 'connected') {
           const found = await fetchGoogleEvents().catch(() => names);
           if (cancelled) return;
+          void trackProductEvent('calendar_connected', {
+            provider: 'google',
+            people_found_count: found.length,
+          });
           await beginStory(found.length ? found : names);
           return;
         }
@@ -167,6 +171,19 @@ const MiddlewareOnboarding: React.FC<MiddlewareOnboardingProps> = ({ onComplete,
   }, [preview, user?.id, params, fetchGoogleEvents, beginStory]);
 
   useEffect(() => {
+    if (preview || !booted || screen !== 'connect') return;
+    void trackProductEvent('onboarding_step_viewed', { step: 'connect' });
+  }, [preview, booted, screen]);
+
+  useEffect(() => {
+    if (preview || screen !== 'story') return;
+    void trackProductEvent('onboarding_step_viewed', {
+      step: `story_${beat}`,
+      beat_index: BEATS.indexOf(beat),
+    });
+  }, [preview, screen, beat]);
+
+  useEffect(() => {
     if (screen !== 'story' || reduce || freeze) return;
     const index = BEATS.indexOf(beat);
     if (index >= BEATS.length - 1) return;
@@ -179,6 +196,7 @@ const MiddlewareOnboarding: React.FC<MiddlewareOnboardingProps> = ({ onComplete,
       await beginStory(SAMPLE_PEOPLE);
       return;
     }
+    void trackProductEvent('calendar_connect_started', { provider: 'google' });
     if (!user) {
       toast({ title: 'Sign in required', description: 'Please sign in again to connect your calendar.', variant: 'destructive' });
       return;
@@ -227,10 +245,15 @@ const MiddlewareOnboarding: React.FC<MiddlewareOnboardingProps> = ({ onComplete,
       await beginStory(SAMPLE_PEOPLE);
       return;
     }
+    void trackProductEvent('calendar_connect_started', { provider: 'device' });
     setConnecting(true);
     try {
       const occasions = await readAppleCalendar();
       const names = uniqueNames(occasions);
+      void trackProductEvent('calendar_connected', {
+        provider: 'device',
+        people_found_count: names.length,
+      });
       await beginStory(names);
     } catch (error) {
       const denied = error instanceof BirthdaySourceError && error.reason === 'denied';
@@ -275,6 +298,7 @@ const MiddlewareOnboarding: React.FC<MiddlewareOnboardingProps> = ({ onComplete,
     setBuying(true);
     try {
       localStorage.setItem('onboardingPaymentFlow', 'true');
+      localStorage.setItem('unwrapt_checkout_source', 'onboarding');
       void trackProductEvent('onboarding_subscription_checkout_started', { people_count: people.length });
       const result = await purchaseVipSubscription();
       if (result.cancelled) {
@@ -334,7 +358,10 @@ const MiddlewareOnboarding: React.FC<MiddlewareOnboardingProps> = ({ onComplete,
               type="button"
               className="mt-2 min-h-11 w-full text-[13px] font-semibold"
               style={{ color: U.textSecondary }}
-              onClick={() => void beginStory([])}
+              onClick={() => {
+                void trackProductEvent('calendar_skipped', {});
+                void beginStory([]);
+              }}
             >
               Continue without connecting
             </button>
@@ -516,7 +543,7 @@ const StoryBeat: React.FC<{
               href={externalStoreUrl(gift.name)}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={(event) => { event.preventDefault(); void openExternalStore(gift.name); }}
+              onClick={(event) => { event.preventDefault(); void openExternalStore(gift.name, null, 'onboarding_story'); }}
               className="flex items-center justify-between rounded-[16px] px-4 py-3"
               style={{ background: U.surface, border: `1px solid ${U.border}` }}
               initial={reduce ? false : { opacity: 0, y: 18 }}

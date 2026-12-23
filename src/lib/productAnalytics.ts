@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { APP_ORIGIN } from '@/seo/site';
 
 type AnalyticsProperty = string | number | boolean | null;
 type AnalyticsProperties = Record<string, AnalyticsProperty>;
@@ -23,15 +24,28 @@ type QueuedAnalyticsEvent = {
   queuedAt: number;
 };
 
+export type AttributionTouch = {
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_content?: string;
+  utm_term?: string;
+  fbclid_present?: boolean;
+};
+
 const ANONYMOUS_ID_KEY = 'unwrapt_anonymous_id';
 const SESSION_ID_KEY = 'unwrapt_session_id';
 const OPT_OUT_KEY = 'unwrapt_analytics_opt_out';
 const RETRY_QUEUE_KEY = 'unwrapt_analytics_retry_queue_v1';
-const MAX_PROPERTY_COUNT = 20;
+const ATTRIBUTION_FIRST_KEY = 'unwrapt_attribution_first';
+const ATTRIBUTION_LAST_KEY = 'unwrapt_attribution_last';
+const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as const;
+const MAX_PROPERTY_COUNT = 32;
 const MAX_STRING_LENGTH = 160;
 const MAX_QUEUED_EVENTS = 25;
 const MAX_RETRY_ATTEMPTS = 3;
 const MAX_QUEUE_AGE_MS = 24 * 60 * 60 * 1000;
+const ANONYMOUS_ID_PATTERN = /^[A-Za-z0-9._-]{8,80}$/;
 
 let retryInProgress = false;
 
@@ -52,8 +66,108 @@ const getStoredId = (storage: Storage, key: string) => {
   return value;
 };
 
+const readSearchParams = () => {
+  if (typeof window === 'undefined') return new URLSearchParams();
+  return new URLSearchParams(window.location.search);
+};
+
+const clip = (value: string) => value.trim().slice(0, MAX_STRING_LENGTH);
+
+const readTouch = (key: string): AttributionTouch => {
+  try {
+    const stored = window.localStorage.getItem(key);
+    if (!stored) return {};
+    const parsed = JSON.parse(stored) as AttributionTouch;
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+};
+
+const writeTouch = (key: string, touch: AttributionTouch) => {
+  window.localStorage.setItem(key, JSON.stringify(touch));
+};
+
+const touchFromParams = (params: URLSearchParams): AttributionTouch => {
+  const touch: AttributionTouch = {};
+  for (const key of UTM_KEYS) {
+    const value = params.get(key);
+    if (value) touch[key] = clip(value);
+  }
+  if (params.get('fbclid')) touch.fbclid_present = true;
+  return touch;
+};
+
+const hasTouchValues = (touch: AttributionTouch) =>
+  UTM_KEYS.some((key) => Boolean(touch[key])) || touch.fbclid_present === true;
+
+/** Adopt a marketing-site anonymous id when this origin does not have one yet. */
+export const adoptAnonymousIdFromUrl = () => {
+  if (typeof window === 'undefined') return;
+
+  const params = readSearchParams();
+  const uid = params.get('uid');
+  if (!uid || !ANONYMOUS_ID_PATTERN.test(uid)) return;
+
+  if (!window.localStorage.getItem(ANONYMOUS_ID_KEY)) {
+    window.localStorage.setItem(ANONYMOUS_ID_KEY, uid);
+  }
+
+  params.delete('uid');
+  const next = `${window.location.pathname}${params.toString() ? `?${params}` : ''}${window.location.hash}`;
+  window.history.replaceState(null, '', next);
+};
+
+/**
+ * Persist first-touch and last-touch campaign parameters from the current URL.
+ * UTMs cannot go in page_path, so they live in localStorage and event properties.
+ */
+export const captureAttribution = () => {
+  if (typeof window === 'undefined') return;
+
+  adoptAnonymousIdFromUrl();
+
+  const incoming = touchFromParams(readSearchParams());
+  if (!hasTouchValues(incoming)) return;
+
+  const first = readTouch(ATTRIBUTION_FIRST_KEY);
+  if (!hasTouchValues(first)) writeTouch(ATTRIBUTION_FIRST_KEY, incoming);
+  writeTouch(ATTRIBUTION_LAST_KEY, incoming);
+};
+
+export const getAttributionProperties = (): AnalyticsProperties => {
+  if (typeof window === 'undefined') return {};
+
+  const last = readTouch(ATTRIBUTION_LAST_KEY);
+  const properties: AnalyticsProperties = {};
+  for (const key of UTM_KEYS) {
+    if (last[key]) properties[key] = last[key] as string;
+  }
+  if (typeof last.fbclid_present === 'boolean') {
+    properties.fbclid_present = last.fbclid_present;
+  }
+  return properties;
+};
+
+/** Marketing-site links to the app carry saved UTMs and the anonymous id. */
+export const appEntryUrl = (base: string = APP_ORIGIN) => {
+  if (typeof window === 'undefined') return base;
+
+  captureAttribution();
+  const url = new URL(base, window.location.origin);
+  if (!analyticsAllowed()) return url.toString();
+
+  const last = readTouch(ATTRIBUTION_LAST_KEY);
+  for (const key of UTM_KEYS) {
+    if (last[key]) url.searchParams.set(key, last[key] as string);
+  }
+  url.searchParams.set('uid', getAnonymousId());
+  return url.toString();
+};
+
 export const getAnonymousId = () => {
   if (typeof window === 'undefined') return 'server';
+  adoptAnonymousIdFromUrl();
   return getStoredId(window.localStorage, ANONYMOUS_ID_KEY);
 };
 
@@ -62,7 +176,7 @@ const getSessionId = () => {
   return getStoredId(window.sessionStorage, SESSION_ID_KEY);
 };
 
-const analyticsAllowed = () => {
+export const analyticsAllowed = () => {
   if (typeof window === 'undefined') return false;
 
   const navigatorWithPrivacy = navigator as Navigator & {
@@ -189,7 +303,14 @@ export const trackProductEvent = async (
 ) => {
   if (!analyticsAllowed()) return false;
 
+  captureAttribution();
+
   const { data } = await supabase.auth.getSession();
+  const merged = cleanProperties({
+    ...getAttributionProperties(),
+    host: window.location.hostname,
+    ...properties,
+  });
   const payload: AnalyticsPayload = {
     event_id: createId(),
     event_name: eventName,
@@ -199,10 +320,14 @@ export const trackProductEvent = async (
     client_created_at: new Date().toISOString(),
     page_path: getSafePagePath(),
     referrer_host: getReferrerHost(),
-    properties: cleanProperties(properties),
+    properties: merged,
     experiment_key: experiment?.key ?? null,
     variant: experiment?.variant ?? null,
   };
+
+  void import('@/lib/metaPixel').then(({ mirrorProductEventToMeta }) => {
+    mirrorProductEventToMeta(eventName, merged);
+  });
 
   const recorded = await insertPayload(payload);
   if (!recorded) queueForRetry(payload);
@@ -213,3 +338,31 @@ export const trackProductEvent = async (
 
 export const trackPageView = (path: string) =>
   trackProductEvent('page_viewed', { path: path.split(/[?#]/, 1)[0] || '/' });
+
+export const trackRecipientAdded = (source: 'calendar' | 'contacts' | 'manual') =>
+  trackProductEvent('recipient_added', { source });
+
+const SIGNUP_WINDOW_MS = 10 * 60 * 1000;
+
+export const maybeTrackSignupCompleted = (user: {
+  id: string;
+  created_at?: string;
+  app_metadata?: { provider?: string };
+  identities?: Array<{ provider?: string }> | null;
+}) => {
+  if (!analyticsAllowed() || typeof window === 'undefined') return;
+
+  const createdAt = user.created_at ? Date.parse(user.created_at) : NaN;
+  if (!Number.isFinite(createdAt) || Date.now() - createdAt > SIGNUP_WINDOW_MS) return;
+
+  const dedupeKey = `unwrapt_signup_completed:${user.id}`;
+  if (window.localStorage.getItem(dedupeKey) === 'true') return;
+  window.localStorage.setItem(dedupeKey, 'true');
+
+  const provider =
+    user.app_metadata?.provider ||
+    user.identities?.[0]?.provider ||
+    'unknown';
+
+  void trackProductEvent('signup_completed', { provider });
+};

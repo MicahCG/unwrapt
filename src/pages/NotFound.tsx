@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import SEOHead from "@/components/seo/SEOHead";
 import { PublicChrome } from "@/components/marketing/PublicChrome";
+import { AppEntryLink } from "@/components/marketing/AppEntryLink";
 
 const NotFound = () => {
   return (
@@ -32,9 +33,9 @@ const NotFound = () => {
             </Link>
           </li>
           <li>
-            <a href="https://app.unwrapt.io/" className="underline decoration-[#D2B887] underline-offset-4">
+            <AppEntryLink href="https://app.unwrapt.io/" className="underline decoration-[#D2B887] underline-offset-4">
               app.unwrapt.io
-            </a>
+            </AppEntryLink>
           </li>
         </ul>
       </div>

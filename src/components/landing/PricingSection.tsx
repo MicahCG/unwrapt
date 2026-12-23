@@ -1,6 +1,7 @@
 import { Check } from "lucide-react";
 import { Link } from "react-router-dom";
-import { APP_ORIGIN, VIP_WEB_PRICE_LABEL } from "@/seo/site";
+import { VIP_WEB_PRICE_LABEL } from "@/seo/site";
+import { AppEntryLink } from "@/components/marketing/AppEntryLink";
 
 const included = [
   "Thea suggests gifts for dates you save",
@@ -42,13 +43,12 @@ const PricingSection = ({ onCtaClick }: PricingSectionProps) => {
               </li>
             ))}
           </ul>
-          <a
-            href={APP_ORIGIN}
+          <AppEntryLink
             onClick={onCtaClick}
             className="block w-full rounded-full bg-[#8B7355] py-3 text-center text-sm font-medium text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3D3428]"
           >
             Continue at app.unwrapt.io
-          </a>
+          </AppEntryLink>
           <p className="mt-4 text-center text-sm">
             <Link to="/pricing" className="text-[#3D3428] underline decoration-[#D2B887] underline-offset-4">
               Full pricing details

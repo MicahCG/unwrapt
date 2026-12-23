@@ -1,3 +1,5 @@
+import { trackProductEvent } from '@/lib/productAnalytics';
+
 /**
  * PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.
  *
@@ -13,6 +15,17 @@ export const WALLET_CHECKOUT_ENABLED = false;
 export const PHASE2_MARKER =
   'PHASE-2 (wallet/checkout) disabled for middleware launch, see https://github.com/MicahCG/unwrapt/pull/120.';
 
+export type GiftLinkPlacement =
+  | 'onboarding_story'
+  | 'recipient_detail'
+  | 'thea_home'
+  | 'thea_chat'
+  | 'schedule_modal'
+  | 'upcoming'
+  | 'gift_details'
+  | 'automation'
+  | 'approval';
+
 /** Amazon search for a curated pick. No affiliate tag — none is configured. */
 export function externalStoreUrl(name: string, productUrl?: string | null): string {
   const direct = productUrl?.trim();
@@ -21,8 +34,22 @@ export function externalStoreUrl(name: string, productUrl?: string | null): stri
   return `https://www.amazon.com/s?k=${encodeURIComponent(query)}`;
 }
 
-export async function openExternalStore(name: string, productUrl?: string | null): Promise<void> {
+export async function openExternalStore(
+  name: string,
+  productUrl?: string | null,
+  placement?: GiftLinkPlacement,
+): Promise<void> {
   const url = externalStoreUrl(name, productUrl);
+  let storeHost = 'www.amazon.com';
+  try {
+    storeHost = new URL(url).hostname;
+  } catch {
+    /* keep the default store host */
+  }
+  void trackProductEvent('gift_link_clicked', {
+    placement: placement || 'unknown',
+    store_host: storeHost,
+  });
   try {
     const { Capacitor } = await import('@capacitor/core');
     if (Capacitor.isNativePlatform()) {

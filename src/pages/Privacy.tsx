@@ -36,7 +36,7 @@ const Privacy = () => {
               Privacy Policy
             </h1>
             <p className="text-brand-charcoal/60">
-              Effective Date: 10/16/26. Middleware description updated December 9, 2026. This wording is a product draft for attorney review, not legal advice.
+              Effective Date: 10/16/26. Middleware description updated December 9, 2026. Meta Pixel mention added December 23, 2026. This wording is a product draft for attorney review, not legal advice.
             </p>
           </div>
 
@@ -72,7 +72,7 @@ const Privacy = () => {
                 <strong>Information about the people you're gifting to.</strong> To schedule and send a gift, we collect information you provide about your gift recipients, which may include their name, shipping address, birthday or anniversary, relationship to you, interests, and (optionally) their email or phone number. This information is provided by you, not collected directly from the recipient, and is used solely to plan, personalize, and deliver their gift.
               </p>
               <p>
-                <strong>Usage information.</strong> We collect basic product-usage data (such as which features you use and when) to understand how the app is used and to improve it.
+                <strong>Usage information.</strong> We collect basic product-usage data (such as which features you use and when) to understand how the app is used and to improve it. If advertising measurement is enabled, we also use the Meta Pixel on www.unwrapt.io and app.unwrapt.io to record page views and conversion events such as signup, checkout start, and subscription. The pixel loads only when a pixel id is configured and analytics is allowed. We do not send names, email addresses, recipient details, or gift details to Meta.
               </p>
             </section>
 
@@ -102,7 +102,7 @@ const Privacy = () => {
                 <li>Improve and troubleshoot the app.</li>
               </ul>
               <p>
-                We do not sell your personal data. We do not share it with third parties for their own marketing purposes. We do share limited information with service providers where it's necessary to provide the service - for example, sharing a recipient's name and shipping address with our gift-fulfillment partner so your gift can be delivered. Section 4 below lists these providers.
+                We do not sell your personal data. We do share limited information with service providers where it's necessary to provide or measure the service, including sending Meta Pixel events so we can measure ads. Section 4 below lists these providers.
               </p>
             </section>
 
@@ -153,6 +153,7 @@ const Privacy = () => {
                 <li>Our AI provider - receives the information described in Section 3 to power Thea.</li>
                 <li>Our transactional email provider - sends account, order, and (if enabled) reminder/tip emails on our behalf.</li>
                 <li>Our cloud database and hosting infrastructure - stores app data securely and runs the application.</li>
+                <li><strong>Meta</strong> - if the Meta Pixel is enabled, Meta receives page-view and conversion events from the marketing site and the web app so we can measure advertising. Automatic advanced matching is off. Meta does not receive recipient names, gift details, or your email from this pixel.</li>
               </ul>
               <p>
                 We use reasonable administrative, technical, and physical security measures to protect your data from unauthorized access, disclosure, or misuse. No method of storage or transmission is 100% secure, and we can't guarantee absolute security.
@@ -166,6 +167,7 @@ const Privacy = () => {
               <p className="mb-4">You can:</p>
               <ul className="list-disc list-inside space-y-2">
                 <li>Turn off optional emails (occasion reminders, gift tips, savings alerts) at any time in Settings.</li>
+                <li>Limit analytics and the Meta Pixel by turning on Global Privacy Control in your browser.</li>
                 <li>Turn off gift automation, or change how much Thea can approve without asking, at any time in Settings.</li>
                 <li>Revoke the app's access to your iPhone Contacts or Calendar at any time in your iPhone's Settings app, under Settings &gt; Unwrapt.</li>
                 <li>

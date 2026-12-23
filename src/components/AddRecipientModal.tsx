@@ -17,6 +17,7 @@ import { rateLimiter, RATE_LIMITS } from '@/utils/rateLimiter';
 import { useQueryClient } from '@tanstack/react-query';
 import { checkAddress, isAddressComplete, type AddressCheck } from '@/lib/addressVerification';
 import OccasionFields from '@/components/recipients/OccasionFields';
+import { trackRecipientAdded } from '@/lib/productAnalytics';
 
 interface AddRecipientFormProps {
   onCancel: () => void;
@@ -197,6 +198,8 @@ export const AddRecipientForm: React.FC<AddRecipientFormProps> = ({ onCancel, on
       if (error) {
         throw error;
       }
+
+      void trackRecipientAdded('manual');
 
       // A gentle, specific nudge: say what Thea still needs, and offer to finish it together right now.
       const hasAddress = Boolean(formData.street && formData.city && formData.state && formData.zip_code);
