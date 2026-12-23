@@ -105,3 +105,11 @@ test('the Meta Pixel stays unloaded when the id is empty or analytics is blocked
   memory.set('unwrapt_analytics_opt_out', 'true');
   assert.equal(shouldLoadMetaPixel(), false);
 });
+
+test('the Meta Pixel stays off in the native app even when an id is configured', async () => {
+  const { canLoadMetaPixel } = await import('./metaPixel.ts');
+  assert.equal(canLoadMetaPixel('1234567890', true, false), true);
+  assert.equal(canLoadMetaPixel('1234567890', true, true), false);
+  assert.equal(canLoadMetaPixel('', true, false), false);
+  assert.equal(canLoadMetaPixel('1234567890', false, false), false);
+});

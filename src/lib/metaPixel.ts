@@ -1,3 +1,4 @@
+import { isNativeApp } from '@/lib/native';
 import { analyticsAllowed } from '@/lib/productAnalytics';
 
 type MetaStandardEvent =
@@ -31,7 +32,12 @@ let pixelInitialized = false;
 export const getMetaPixelId = () =>
   ((import.meta as ImportMeta & { env?: { VITE_META_PIXEL_ID?: string } }).env?.VITE_META_PIXEL_ID || '').trim();
 
-export const shouldLoadMetaPixel = () => Boolean(getMetaPixelId()) && analyticsAllowed();
+/** Pixel ID, analytics consent, and a web (not Capacitor) runtime are all required. */
+export const canLoadMetaPixel = (pixelId: string, analyticsOk: boolean, native: boolean) =>
+  Boolean(pixelId) && analyticsOk && !native;
+
+export const shouldLoadMetaPixel = () =>
+  canLoadMetaPixel(getMetaPixelId(), analyticsAllowed(), isNativeApp());
 
 const installFbqStub = () => {
   if (window.fbq) return;
@@ -55,7 +61,7 @@ const installFbqStub = () => {
   firstScript?.parentNode?.insertBefore(script, firstScript);
 };
 
-/** Load the Meta Pixel once, only when an id is configured and analytics is allowed. */
+/** Load the Meta Pixel once, only on the web when an id is configured and analytics is allowed. */
 export const loadMetaPixel = () => {
   if (typeof window === 'undefined' || pixelInitialized) return false;
   if (!shouldLoadMetaPixel()) return false;
