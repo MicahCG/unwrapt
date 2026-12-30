@@ -26,12 +26,8 @@ export const theaNote = (type: string, data: { recipientName?: string; occasion?
       return who
         ? `I noticed ${who}'s ${occasion} is coming up. Tell me what they like and I'll find something they'll love.`
         : "An occasion is coming up. Tell me what they like and I'll find something they'll love.";
-    case "gift_tip":
-      return who ? `I found something I think ${who} would love. Take a look.` : "I found a gift idea I think you'll like.";
     case "gift_tips_digest":
       return "I've been keeping an eye on your list. Here's who could use a gift soon.";
-    case "recipient_added":
-      return who ? `${who} is on your list. I'll remind you before their big days.` : "They're on your list. I'll remind you before their big days.";
     case "gift_scheduled":
     case "gift_confirmed_with_address":
     case "funds_reserved":

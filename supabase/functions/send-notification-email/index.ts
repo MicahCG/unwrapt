@@ -9,9 +9,7 @@ const corsHeaders = {
 };
 
 type EmailType =
-  | 'recipient_added'
   | 'gift_scheduled'
-  | 'automation_enabled'
   | 'funds_reserved'
   | 'gift_confirmed_with_address'
   | 'gift_confirmed_need_address'
@@ -28,13 +26,11 @@ type EmailType =
   | 'auto_reload_success'
   | 'auto_reload_failed'
   | 'automation_failed'
-  | 'automation_paused'
   | 'trial_ending'
   | 'trial_ended'
   | 'subscription_cancelled'
   | 'order_cancelled'
   | 'occasion_reminder'
-  | 'gift_tip'
   | 'gift_idea_reminder'
   | 'gift_tips_digest';
 
@@ -146,12 +142,8 @@ serve(async (req) => {
 
 function getEmailSubject(type: EmailType, data: any): string | null {
   switch (type) {
-    case 'recipient_added':
-      return `✅ ${data?.recipientName} has been added to your gift list`;
     case 'gift_scheduled':
       return `🎁 Gift scheduled for ${data?.recipientName}`;
-    case 'automation_enabled':
-      return `✨ Automation enabled for ${data?.recipientName}'s ${data?.occasion}`;
     case 'funds_reserved':
       return `💰 Funds reserved for ${data?.recipientName}'s upcoming gift`;
     case 'gift_confirmed_with_address':
@@ -174,26 +166,6 @@ function getEmailSubject(type: EmailType, data: any): string | null {
       return `🎉 Delivered: ${data?.recipientName}'s gift has arrived`;
     case 'gift_expired':
       return `⚠️ Gift for ${data?.recipientName} has expired`;
-    case 'goody_balance_low':
-      return `
-        <div class="header-warning">
-          <h2>💳 Your Goody balance is running low</h2>
-          <p>${greeting}</p>
-        </div>
-        <div class="content">
-          <p>Unwrapt pays for every gift out of the prepaid balance on your Goody account. When it runs out, orders fail and gifts don't ship.</p>
-          <div class="info-box">
-            <h3>Goody Balance</h3>
-            <p><strong>Available now:</strong> ${typeof data?.currentBalance === 'number' ? `$${data.currentBalance.toFixed(2)}` : 'unknown'}</p>
-            <p><strong>Alert level:</strong> $${Number(data?.requiredAmount ?? 55).toFixed(2)} (about two orders)</p>
-          </div>
-          <p>An order is roughly $26 with shipping and tax. Add funds in Goody, then you're set. You'll get this once. It only comes again after the balance has been topped up and then runs low again.</p>
-          <div class="cta">
-            <a href="https://www.ongoody.com/plus/balance/user" class="button">Add funds in Goody</a>
-          </div>
-        </div>
-      `;
-
     case 'low_wallet_balance':
       return `💳 Low wallet balance - Add funds for upcoming gifts`;
     case 'goody_balance_low':
@@ -204,8 +176,6 @@ function getEmailSubject(type: EmailType, data: any): string | null {
       return `⚠️ Auto-reload failed - Action required`;
     case 'automation_failed':
       return `⚠️ Automation issue for ${data?.recipientName}'s gift`;
-    case 'automation_paused':
-      return `⏸️ Automation paused for ${data?.recipientName}`;
     case 'trial_ending':
       return `⏳ Your VIP trial ends in ${data?.daysRemaining} days`;
     case 'trial_ended':
@@ -216,8 +186,6 @@ function getEmailSubject(type: EmailType, data: any): string | null {
       return `❌ Gift order for ${data?.recipientName} has been cancelled`;
     case 'occasion_reminder':
       return `🎂 ${data?.recipientName}'s ${data?.occasion} is in ${data?.daysRemaining} days`;
-    case 'gift_tip':
-      return `✨ A gift idea for ${data?.recipientName}`;
     case 'gift_idea_reminder':
       return `🎂 ${data?.recipientName}'s ${data?.occasion || 'birthday'} is coming up`;
     case 'gift_tips_digest':
@@ -239,29 +207,6 @@ function getEmailContent(type: EmailType, userName: string | undefined, data: an
 
 function getEmailInner(type: EmailType, greeting: string, data: any, appUrl: string): string {
   switch (type) {
-    case 'automation_enabled':
-      return `
-        <div class="header">
-          <h2>✨ Automation Enabled!</h2>
-          <p>${greeting}</p>
-        </div>
-        <div class="content">
-          <p>Great news! Automation has been enabled for <strong>${data?.recipientName}'s ${data?.occasion}</strong>.</p>
-          <div class="info-box">
-            <h3>📅 What Happens Next</h3>
-            <ul>
-              <li><strong>14 days before:</strong> We'll reserve $${data?.amount?.toFixed(2)} from your wallet</li>
-              <li><strong>10 days before:</strong> You'll confirm the shipping address</li>
-              <li><strong>3 days before:</strong> Gift ships and arrives on time</li>
-            </ul>
-          </div>
-          <p>Sit back and relax - we've got this covered!</p>
-          <div class="cta">
-            <a href="${appUrl}" class="button">View Dashboard</a>
-          </div>
-        </div>
-      `;
-
     case 'funds_reserved':
       return `
         <div class="header">
@@ -517,6 +462,26 @@ function getEmailInner(type: EmailType, greeting: string, data: any, appUrl: str
         </div>
       `;
 
+    case 'goody_balance_low':
+      return `
+        <div class="header-warning">
+          <h2>💳 Your Goody balance is running low</h2>
+          <p>${greeting}</p>
+        </div>
+        <div class="content">
+          <p>Unwrapt pays for every gift out of the prepaid balance on your Goody account. When it runs out, orders fail and gifts don't ship.</p>
+          <div class="info-box">
+            <h3>Goody Balance</h3>
+            <p><strong>Available now:</strong> ${typeof data?.currentBalance === 'number' ? `$${data.currentBalance.toFixed(2)}` : 'unknown'}</p>
+            <p><strong>Alert level:</strong> $${Number(data?.requiredAmount ?? 55).toFixed(2)} (about two orders)</p>
+          </div>
+          <p>An order is roughly $26 with shipping and tax. Add funds in Goody, then you're set. You'll get this once. It only comes again after the balance has been topped up and then runs low again.</p>
+          <div class="cta">
+            <a href="https://www.ongoody.com/plus/balance/user" class="button">Add funds in Goody</a>
+          </div>
+        </div>
+      `;
+
     case 'low_wallet_balance':
       return `
         <div class="header-warning">
@@ -598,25 +563,6 @@ function getEmailInner(type: EmailType, greeting: string, data: any, appUrl: str
           <p>Don't worry — the money for this gift is still in your wallet, and nothing extra was charged. We'll try again, and you can also ask Thea to place it now.</p>
           <div class="cta">
             <a href="${appUrl}" class="button">View Dashboard</a>
-          </div>
-        </div>
-      `;
-
-    case 'automation_paused':
-      return `
-        <div class="header-warning">
-          <h2>⏸️ Automation Paused</h2>
-          <p>${greeting}</p>
-        </div>
-        <div class="content">
-          <p>The automation for <strong>${data?.recipientName}'s</strong> gift has been paused.</p>
-          <div class="info-box">
-            <h3>Why Was It Paused?</h3>
-            <p>${data?.pauseReason || 'The automation was paused due to an issue that needs your attention.'}</p>
-          </div>
-          <p>You can resume automation once the issue is resolved, or choose to send the gift manually.</p>
-          <div class="cta">
-            <a href="${appUrl}" class="button">Resolve Issue</a>
           </div>
         </div>
       `;
@@ -718,9 +664,6 @@ function getEmailInner(type: EmailType, greeting: string, data: any, appUrl: str
         </div>
       `;
 
-    case 'recipient_added':
-      return getRecipientAddedInner(greeting, data, appUrl);
-
     case 'gift_scheduled':
       return getGiftScheduledInner(greeting, data, appUrl);
 
@@ -737,25 +680,6 @@ function getEmailInner(type: EmailType, greeting: string, data: any, appUrl: str
           </div>
           <div class="cta">
             <a href="${data?.modifyLink || appUrl}" class="button primary">Plan ${data?.recipientName}'s gift</a>
-          </div>
-        </div>
-      `;
-
-    case 'gift_tip':
-      return `
-        <div class="header">
-          <h2>✨ A gift idea for ${data?.recipientName}</h2>
-          <p>${greeting}</p>
-        </div>
-        <div class="content">
-          <p>${data?.recipientName} doesn't have a gift scheduled yet${data?.occasion ? ` for their ${data?.occasion}` : ''}. Thea found something that fits your usual budget:</p>
-          <div class="info-box">
-            ${data?.giftImage ? `<img src="${data.giftImage}" alt="${data?.giftDescription || 'Gift idea'}" style="width:100%;max-width:280px;border-radius:14px;display:block;margin:0 auto 12px;" />` : ''}
-            <p style="text-align:center;"><strong>${data?.giftDescription || 'A curated pick'}</strong></p>
-            ${data?.priceRange ? `<p style="text-align:center;color:#9A8E7C;">${data.priceRange}</p>` : ''}
-          </div>
-          <div class="cta">
-            <a href="${data?.modifyLink || appUrl}" class="button primary">See this idea</a>
           </div>
         </div>
       `;
@@ -805,29 +729,6 @@ function formatDate(dateString: string | undefined): string {
   } catch {
     return dateString;
   }
-}
-
-function getRecipientAddedInner(greeting: string, data: any, appUrl: string): string {
-  return `
-    <div class="header">
-      <h2>🎁 New Recipient Added!</h2>
-      <p>${greeting}</p>
-    </div>
-    <div class="content">
-      <p>Great news! You've successfully added <strong>${data?.recipientName}</strong> to your gift recipients list.</p>
-      <div class="info-box">
-        <h3>What You Can Do Now</h3>
-        <ul>
-          <li>Schedule gifts for upcoming occasions</li>
-          <li>Set up automatic gift reminders</li>
-          <li>Let Unwrapt handle all the gift selection and delivery</li>
-        </ul>
-      </div>
-      <div class="cta">
-        <a href="${appUrl}" class="button">Schedule a Gift for ${data?.recipientName}</a>
-      </div>
-    </div>
-  `;
 }
 
 function getGiftScheduledInner(greeting: string, data: any, appUrl: string): string {

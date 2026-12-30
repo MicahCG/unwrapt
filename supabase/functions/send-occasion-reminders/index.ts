@@ -1,10 +1,11 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.8";
+import { notify } from "../_shared/notify.ts";
 
 // Daily cron job (see migration 20261016_schedule_notification_emails.sql).
 // Emails users REMINDER_LEAD_DAYS before a recipient's birthday/anniversary,
-// gated on profiles.email_reminders. Dedups through notification_queue so a
-// given occurrence is only ever emailed once.
+// gated on profiles.email_reminders. Goes through notify(), which de-dups per
+// occurrence and records every send in notification_events.
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -62,7 +63,7 @@ serve(async (req) => {
     // so fetch the two separately and join in code.
     const { data: profiles, error: profilesError } = await supabaseClient
       .from("profiles")
-      .select("id, email, full_name")
+      .select("id, email, full_name, email_reminders")
       .eq("email_reminders", true);
 
     if (profilesError) throw profilesError;
@@ -102,63 +103,24 @@ serve(async (req) => {
         const nextDate = nextOccurrenceISO(dateValue, today);
         if (daysUntil(nextDate, today) !== REMINDER_LEAD_DAYS) continue;
 
-        const { data: existing } = await supabaseClient
-          .from("notification_queue")
-          .select("id")
-          .eq("notification_type", "occasion_reminder")
-          .eq("user_email", profile.email)
-          .eq("recipient_name", recipient.name)
-          .eq("occasion_date", nextDate)
-          .eq("status", "sent")
-          .maybeSingle();
-
-        if (existing) {
-          skipped++;
-          continue;
-        }
-
-        try {
-          const { error: sendError } = await supabaseClient.functions.invoke("send-notification-email", {
-            body: {
-              type: "occasion_reminder",
-              recipientEmail: profile.email,
-              userName: profile.full_name,
-              data: {
-                recipientName: recipient.name,
-                occasion: occasionType,
-                occasionDate: nextDate,
-                daysRemaining: REMINDER_LEAD_DAYS,
-                modifyLink: "https://app.unwrapt.io/",
-              },
-            },
-          });
-          if (sendError) throw sendError;
-
-          await supabaseClient.from("notification_queue").insert({
-            notification_type: "occasion_reminder",
-            user_email: profile.email,
-            user_name: profile.full_name,
-            recipient_name: recipient.name,
-            occasion_type: occasionType,
-            occasion_date: nextDate,
-            status: "sent",
-            processed_at: new Date().toISOString(),
-          });
-          sent++;
-        } catch (sendError) {
-          console.error(`Failed to send occasion reminder for ${recipient.name}:`, sendError);
-          await supabaseClient.from("notification_queue").insert({
-            notification_type: "occasion_reminder",
-            user_email: profile.email,
-            user_name: profile.full_name,
-            recipient_name: recipient.name,
-            occasion_type: occasionType,
-            occasion_date: nextDate,
-            status: "failed",
-            error_message: errorMessage(sendError),
-            processed_at: new Date().toISOString(),
-          });
-        }
+        const result = await notify(supabaseClient, {
+          userId: profile.id,
+          email: profile.email,
+          userName: profile.full_name,
+          type: "occasion_reminder",
+          entityKey: `${recipient.name}|${nextDate}`,
+          prefs: profile,
+          data: {
+            recipientName: recipient.name,
+            occasion: occasionType,
+            occasionDate: nextDate,
+            daysRemaining: REMINDER_LEAD_DAYS,
+            modifyLink: "https://app.unwrapt.io/",
+          },
+        });
+        if (result.status === "sent") sent++;
+        else if (result.status === "skipped") skipped++;
+        else console.error(`Failed to send occasion reminder for ${recipient.name}:`, result.error);
       }
     }
 
