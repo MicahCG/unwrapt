@@ -954,7 +954,6 @@ export type Database = {
         Returns: Json
       }
       check_auto_reload: { Args: { p_user_id: string }; Returns: Json }
-      check_upcoming_gift_events: { Args: never; Returns: undefined }
       get_available_balance: { Args: { p_user_id: string }; Returns: number }
       get_gifts_at_stage: {
         Args: { days_before: number; stage_name: string }

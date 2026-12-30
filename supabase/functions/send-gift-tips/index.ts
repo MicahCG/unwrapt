@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.8";
+import { notify, recentlyNotified } from "../_shared/notify.ts";
 import type { DigestItem } from "../_shared/giftTipsDigest.ts";
 
 // Weekly cron job (see migration 20261016_schedule_notification_emails.sql).
@@ -11,8 +12,8 @@ import type { DigestItem } from "../_shared/giftTipsDigest.ts";
 // product; it sends a generic nudge to come schedule a gift instead.
 // Sends ONE digest email per user per run (not one per recipient) listing every
 // upcoming occasion with the date and either a real pick or a prompt to plan one.
-// Dedups via notification_queue so the same recipient isn't included more than
-// once every 14 days.
+// Per-recipient 14-day cooldown plus the shared frequency cap, both through
+// notify() / notification_events.
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -158,7 +159,7 @@ serve(async (req) => {
     // so fetch the two separately and join in code.
     const { data: profiles, error: profilesError } = await supabaseClient
       .from("profiles")
-      .select("id, email, full_name, default_gift_budget_max")
+      .select("id, email, full_name, default_gift_budget_max, email_reminders, marketing_emails")
       .eq("marketing_emails", true);
 
     if (profilesError) throw profilesError;
@@ -208,14 +209,7 @@ serve(async (req) => {
         continue;
       }
 
-      const { data: recentTip } = await supabaseClient
-        .from("notification_queue")
-        .select("id")
-        .eq("notification_type", "gift_tip")
-        .eq("user_email", profile.email)
-        .eq("recipient_name", recipient.name)
-        .gte("created_at", cooldownCutoff.toISOString())
-        .maybeSingle();
+      const recentTip = await recentlyNotified(supabaseClient, profile.id, "gift_tips_digest", recipient.name, RETIP_COOLDOWN_DAYS);
 
       if (recentTip) {
         skippedCooldown++;
@@ -240,44 +234,35 @@ serve(async (req) => {
       pending.set(profile.id, entry);
     }
 
-    // One email per user, soonest occasion first.
-    for (const { profile, items, occasionDates } of pending.values()) {
+    // One email per user, soonest occasion first. notify() applies the
+    // marketing preference and the shared frequency cap (a reminder or tip in
+    // the last few days holds the digest back until the next weekly run).
+    let skippedCap = 0;
+    for (const { profile, items } of pending.values()) {
       items.sort((a, b) => a.daysAway - b.daysAway);
-      const log = (status: "sent" | "failed", error?: string) =>
-        supabaseClient.from("notification_queue").insert(
-          items.map((i) => ({
-            notification_type: "gift_tip",
-            user_email: profile.email,
-            user_name: profile.full_name,
-            recipient_name: i.recipientName,
-            occasion_date: occasionDates.get(i.recipientName),
-            status,
-            ...(error ? { error_message: error } : {}),
-            processed_at: new Date().toISOString(),
-          })),
-        );
-      try {
-        const { error: sendError } = await supabaseClient.functions.invoke("send-notification-email", {
-          body: {
-            type: "gift_tips_digest",
-            recipientEmail: profile.email,
-            userName: profile.full_name,
-            data: { items },
-          },
-        });
-        if (sendError) throw sendError;
-        await log("sent");
+      const result = await notify(supabaseClient, {
+        userId: profile.id,
+        email: profile.email,
+        userName: profile.full_name,
+        type: "gift_tips_digest",
+        entityKey: "digest",
+        entityKeys: items.map((i) => i.recipientName),
+        prefs: profile,
+        data: { items },
+      });
+      if (result.status === "sent") {
         sent += items.length;
         emailsSent++;
         sentGeneric += items.filter((i) => !i.pick).length;
-      } catch (sendError) {
-        console.error(`Failed to send gift tips digest to ${profile.email}:`, sendError);
-        await log("failed", errorMessage(sendError));
+      } else if (result.status === "skipped") {
+        skippedCap++;
+      } else {
+        console.error(`Failed to send gift tips digest to ${profile.email}:`, result.error);
       }
     }
 
     return new Response(
-      JSON.stringify({ success: true, emailsSent, sent, sentGeneric, skippedHasGift, skippedCooldown }),
+      JSON.stringify({ success: true, emailsSent, sent, sentGeneric, skippedHasGift, skippedCooldown, skippedCap }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (error) {
