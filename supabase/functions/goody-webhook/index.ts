@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.8";
+import { notify } from "../_shared/notify.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -50,22 +51,16 @@ const verifySvixSignature = async (
 };
 
 const sendNotificationEmail = async (
-  supabaseUrl: string,
-  serviceRoleKey: string,
-  type: string,
+  admin: ReturnType<typeof createClient>,
+  type: "gift_sent" | "gift_delivered" | "order_cancelled",
+  userId: string,
+  entityKey: string,
   recipientEmail: string,
   userName: string | null,
   data: Record<string, unknown>,
 ) => {
-  try {
-    await fetch(`${supabaseUrl}/functions/v1/send-notification-email`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${serviceRoleKey}` },
-      body: JSON.stringify({ type, recipientEmail, userName, data }),
-    });
-  } catch (error) {
-    console.error(`Failed to send ${type} email`, error);
-  }
+  const result = await notify(admin, { userId, email: recipientEmail, userName, type, entityKey, prefs: {}, data });
+  if (result.status === "failed") console.error(`Failed to send ${type} email`, result.error);
 };
 
 /** First shipment is in transit (https://developer.ongoody.com/webhooks/events/order.shipped). */
@@ -90,13 +85,11 @@ const handleOrderShipped = async (admin: ReturnType<typeof createClient>, order:
     .not("status", "in", "(shipped,delivered)")
     .select("id, user_id, recipient_id, occasion, occasion_date, gift_description");
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
   for (const gift of moved || []) {
     const { data: recipient } = await admin.from("recipients").select("name").eq("id", gift.recipient_id).single();
     const { data: userProfile } = await admin.from("profiles").select("email, full_name").eq("id", gift.user_id).single();
     if (userProfile?.email) {
-      await sendNotificationEmail(supabaseUrl, serviceRoleKey, "gift_sent", userProfile.email, userProfile.full_name, {
+      await sendNotificationEmail(admin, "gift_sent", gift.user_id, gift.id, userProfile.email, userProfile.full_name, {
         recipientName: recipient?.name || "your recipient",
         occasion: gift.occasion,
         trackingNumber,
@@ -119,8 +112,6 @@ const handleOrderDelivered = async (admin: ReturnType<typeof createClient>, orde
     .eq("goody_order_id", goodyOrderId);
   if (error || !gifts?.length) return;
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
   for (const gift of gifts) {
     const { data: current } = await admin.from("scheduled_gifts").select("status").eq("id", gift.id).single();
@@ -140,7 +131,7 @@ const handleOrderDelivered = async (admin: ReturnType<typeof createClient>, orde
 
     // A replayed delivered event must not email twice.
     if (userProfile?.email && !alreadyDelivered) {
-      await sendNotificationEmail(supabaseUrl, serviceRoleKey, "gift_delivered", userProfile.email, userProfile.full_name, {
+      await sendNotificationEmail(admin, "gift_delivered", gift.user_id, gift.id, userProfile.email, userProfile.full_name, {
         recipientName: recipient?.name || "your recipient",
         occasion: gift.occasion,
         trackingNumber,
@@ -160,8 +151,6 @@ const handleOrderCanceledOrRefunded = async (admin: ReturnType<typeof createClie
     .eq("goody_order_id", goodyOrderId);
   if (error || !gifts?.length) return;
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
   for (const gift of gifts) {
     const { data: recipient } = await admin.from("recipients").select("name").eq("id", gift.recipient_id).single();
@@ -170,7 +159,7 @@ const handleOrderCanceledOrRefunded = async (admin: ReturnType<typeof createClie
     await admin.from("scheduled_gifts").delete().eq("id", gift.id);
 
     if (userProfile?.email) {
-      await sendNotificationEmail(supabaseUrl, serviceRoleKey, "order_cancelled", userProfile.email, userProfile.full_name, {
+      await sendNotificationEmail(admin, "order_cancelled", gift.user_id, gift.id, userProfile.email, userProfile.full_name, {
         recipientName: recipient?.name || "your recipient",
         occasion: gift.occasion,
         amount: gift.payment_amount || gift.estimated_cost || 0,

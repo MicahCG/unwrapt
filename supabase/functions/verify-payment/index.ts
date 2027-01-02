@@ -3,6 +3,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.0";
 import { corsHeaders } from "../_shared/cors.ts";
 import { WALLET_CHECKOUT_ENABLED } from "../_shared/phase2Wallet.ts";
+import { notify } from "../_shared/notify.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -214,25 +215,27 @@ serve(async (req) => {
         // Send payment confirmation email
         if (giftData?.user?.email) {
           try {
-            const emailResult = await supabaseService.functions.invoke('send-notification-email', {
-              body: {
-                type: 'gift_scheduled',
-                userEmail: giftData.user.email,
-                userName: giftData.user.full_name || giftData.user.email.split('@')[0],
-                recipientName: giftData.recipient?.name || 'Unknown',
-                giftDetails: {
-                  occasion: giftData.occasion,
-                  occasionDate: giftData.occasion_date,
-                  giftType: giftData.gift_type,
-                  priceRange: giftData.price_range
-                }
-              }
+            const emailResult = await notify(supabaseService, {
+              userId: giftData.user_id,
+              email: giftData.user.email,
+              userName: giftData.user.full_name || undefined,
+              type: 'gift_scheduled',
+              entityKey: scheduledGiftId,
+              prefs: {},
+              data: {
+                recipientName: giftData.recipient?.name || 'your recipient',
+                occasion: giftData.occasion,
+                occasionDate: giftData.occasion_date,
+                giftType: giftData.gift_type,
+                giftImage: giftData.gift_image_url,
+                priceRange: giftData.price_range,
+              },
             });
-            
-            if (emailResult.error) {
+
+            if (emailResult.status === 'failed') {
               console.error('❌ Email function returned error:', emailResult.error);
             } else {
-              console.log('📧 Payment confirmation email sent successfully');
+              console.log(`📧 Payment confirmation email: ${emailResult.status}`);
             }
           } catch (emailError) {
             console.error('❌ Failed to send payment confirmation email:', emailError);

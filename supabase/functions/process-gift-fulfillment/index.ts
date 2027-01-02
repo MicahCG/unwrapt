@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.0";
 import { corsHeaders } from "../_shared/cors.ts";
 import { phase2Block } from "../_shared/phase2Wallet.ts";
 import { chargeAvailableBalance, executeReservedCharge, restoreLatestWalletCharge } from "../_shared/executeReservedCharge.ts";
+import { notify } from "../_shared/notify.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -427,19 +428,20 @@ serve(async (req) => {
             supabaseService.from('profiles').select('email, full_name').eq('id', orderedGift.user_id).single(),
           ]);
           if (orderer?.email) {
-            await supabaseService.functions.invoke('send-notification-email', {
-              body: {
-                type: 'order_placed',
-                recipientEmail: orderer.email,
-                userName: orderer.full_name || undefined,
-                data: {
-                  recipientName: orderedRecipient?.name || 'your recipient',
-                  occasion: orderedGift.occasion || undefined,
-                  occasionDate: orderedGift.occasion_date || undefined,
-                  giftDescription: orderedGift.gift_type || orderedGift.gift_description || undefined,
-                  giftImage: orderedGift.gift_image_url || undefined,
-                  priceRange: orderedGift.payment_amount != null ? `$${Number(orderedGift.payment_amount).toFixed(2)}` : undefined,
-                },
+            await notify(supabaseService, {
+              userId: orderedGift.user_id,
+              email: orderer.email,
+              userName: orderer.full_name || undefined,
+              type: 'order_placed',
+              entityKey: scheduledGiftId,
+              prefs: {},
+              data: {
+                recipientName: orderedRecipient?.name || 'your recipient',
+                occasion: orderedGift.occasion || undefined,
+                occasionDate: orderedGift.occasion_date || undefined,
+                giftDescription: orderedGift.gift_type || orderedGift.gift_description || undefined,
+                giftImage: orderedGift.gift_image_url || undefined,
+                priceRange: orderedGift.payment_amount != null ? `$${Number(orderedGift.payment_amount).toFixed(2)}` : undefined,
               },
             });
           }

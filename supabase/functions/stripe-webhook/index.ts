@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.0";
 import Stripe from "https://esm.sh/stripe@14.21.0";
 import { WALLET_CHECKOUT_ENABLED } from "../_shared/phase2Wallet.ts";
+import { notify } from "../_shared/notify.ts";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
   apiVersion: "2023-10-16",
@@ -98,19 +99,20 @@ serve(async (req) => {
 
           if (payerProfile?.email && updatedGift) {
             const recipientName = (updatedGift as { recipients?: { name?: string } }).recipients?.name || "your recipient";
-            await supabaseClient.functions.invoke("send-notification-email", {
-              body: {
-                type: "gift_scheduled",
-                recipientEmail: payerProfile.email,
-                userName: payerProfile.full_name,
-                data: {
-                  recipientName,
-                  occasion: updatedGift.occasion,
-                  occasionDate: updatedGift.occasion_date,
-                  giftType: updatedGift.gift_type,
-                  giftImage: updatedGift.gift_image_url,
-                  priceRange: updatedGift.price_range,
-                },
+            await notify(supabaseClient, {
+              userId,
+              email: payerProfile.email,
+              userName: payerProfile.full_name,
+              type: "gift_scheduled",
+              entityKey: scheduledGiftId,
+              prefs: {},
+              data: {
+                recipientName,
+                occasion: updatedGift.occasion,
+                occasionDate: updatedGift.occasion_date,
+                giftType: updatedGift.gift_type,
+                giftImage: updatedGift.gift_image_url,
+                priceRange: updatedGift.price_range,
               },
             });
           }
@@ -261,15 +263,14 @@ serve(async (req) => {
 
           console.log(`⏳ Trial ending in ${daysRemaining} days for user: ${userId}`);
 
-          await supabaseClient.functions.invoke("send-notification-email", {
-            body: {
-              type: "trial_ending",
-              recipientEmail: profile.email,
-              userName: profile.full_name,
-              data: {
-                daysRemaining: daysRemaining,
-              },
-            },
+          await notify(supabaseClient, {
+            userId,
+            email: profile.email,
+            userName: profile.full_name,
+            type: "trial_ending",
+            entityKey: String(subscription.trial_end ?? subscription.id),
+            prefs: {},
+            data: { daysRemaining },
           });
         }
         break;
@@ -328,13 +329,14 @@ serve(async (req) => {
 
           if (profile?.email && subscription.trial_end && subscription.trial_end * 1000 > Date.now() - 86400000) {
             // Trial ended recently (within 24 hours)
-            await supabaseClient.functions.invoke("send-notification-email", {
-              body: {
-                type: "trial_ended",
-                recipientEmail: profile.email,
-                userName: profile.full_name,
-                data: {},
-              },
+            await notify(supabaseClient, {
+              userId,
+              email: profile.email,
+              userName: profile.full_name,
+              type: "trial_ended",
+              entityKey: String(subscription.trial_end),
+              prefs: {},
+              data: {},
             });
           }
         }
@@ -386,13 +388,14 @@ serve(async (req) => {
 
         // Send cancellation email
         if (profile?.email) {
-          await supabaseClient.functions.invoke("send-notification-email", {
-            body: {
-              type: "subscription_cancelled",
-              recipientEmail: profile.email,
-              userName: profile.full_name,
-              data: {},
-            },
+          await notify(supabaseClient, {
+            userId,
+            email: profile.email,
+            userName: profile.full_name,
+            type: "subscription_cancelled",
+            entityKey: subscription.id,
+            prefs: {},
+            data: {},
           });
         }
         break;

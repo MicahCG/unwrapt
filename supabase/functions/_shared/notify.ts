@@ -3,9 +3,9 @@
 // Use for new/cron-driven messages; transactional call sites may keep invoking
 // send-notification-email directly until they are migrated.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.8";
 import {
   CAP_COUNTS_CATEGORIES,
+  CAPPED_CATEGORIES,
   decide,
   EVENTS,
   FREQUENCY_CAP_DAYS,
@@ -14,8 +14,9 @@ import {
   type SkipReason,
 } from "./notificationRegistry.ts";
 
+// Structural on purpose: edge functions pin different supabase-js versions.
 // deno-lint-ignore no-explicit-any
-type Admin = ReturnType<typeof createClient<any, "public", any>>;
+type Admin = { from: (table: string) => any; functions: { invoke: (name: string, opts?: any) => Promise<{ error: any }> } };
 
 export interface NotifyInput {
   userId: string;
@@ -69,14 +70,16 @@ export async function notify(admin: Admin, input: NotifyInput): Promise<NotifyRe
     : { data: [] };
 
   const countedTypes = (Object.keys(EVENTS) as EventType[]).filter((t) => CAP_COUNTS_CATEGORIES.includes(EVENTS[t].category));
-  const { data: counted } = await admin
-    .from("notification_events")
-    .select("id")
-    .eq("user_id", input.userId)
-    .in("type", countedTypes)
-    .eq("status", "sent")
-    .gte("created_at", daysAgoISO(FREQUENCY_CAP_DAYS))
-    .limit(1);
+  const { data: counted } = CAPPED_CATEGORIES.includes(def.category)
+    ? await admin
+      .from("notification_events")
+      .select("id")
+      .eq("user_id", input.userId)
+      .in("type", countedTypes)
+      .eq("status", "sent")
+      .gte("created_at", daysAgoISO(FREQUENCY_CAP_DAYS))
+      .limit(1)
+    : { data: [] };
 
   const verdict = decide({
     type: input.type,
