@@ -26,11 +26,11 @@ export interface EventDef {
 
 export const EVENTS = {
   // Orders & payments
-  gift_scheduled: { category: "transactional", status: "active", cooldownDays: 0 },
-  order_placed: { category: "transactional", status: "active", cooldownDays: 0 },
-  gift_sent: { category: "transactional", status: "active", cooldownDays: 0 },
-  gift_delivered: { category: "transactional", status: "active", cooldownDays: 0 },
-  order_cancelled: { category: "transactional", status: "active", cooldownDays: 0 },
+  gift_scheduled: { category: "transactional", status: "active", cooldownDays: 365, note: "once per entity; blocks webhook replays" },
+  order_placed: { category: "transactional", status: "active", cooldownDays: 365, note: "once per entity; blocks webhook replays" },
+  gift_sent: { category: "transactional", status: "active", cooldownDays: 365, note: "once per entity; blocks webhook replays" },
+  gift_delivered: { category: "transactional", status: "active", cooldownDays: 365, note: "once per entity; blocks webhook replays" },
+  order_cancelled: { category: "transactional", status: "active", cooldownDays: 365, note: "once per entity; blocks webhook replays" },
   gift_confirmed_with_address: { category: "transactional", status: "active", cooldownDays: 0 },
   gift_confirmed_need_address: { category: "transactional", status: "active", cooldownDays: 0 },
   address_confirmation_reminder: { category: "transactional", status: "active", cooldownDays: 0 },
@@ -42,9 +42,9 @@ export const EVENTS = {
   auto_reload_success: { category: "transactional", status: "active", cooldownDays: 0, note: "wallet is being retired" },
   auto_reload_failed: { category: "transactional", status: "active", cooldownDays: 0, note: "wallet is being retired" },
   // Subscription
-  trial_ending: { category: "transactional", status: "active", cooldownDays: 0 },
-  trial_ended: { category: "transactional", status: "active", cooldownDays: 0 },
-  subscription_cancelled: { category: "transactional", status: "active", cooldownDays: 0 },
+  trial_ending: { category: "transactional", status: "active", cooldownDays: 14, note: "once per entity; blocks webhook replays" },
+  trial_ended: { category: "transactional", status: "active", cooldownDays: 30, note: "once per entity; blocks webhook replays" },
+  subscription_cancelled: { category: "transactional", status: "active", cooldownDays: 30, note: "once per entity; blocks webhook replays" },
   // Ops
   goody_balance_low: { category: "ops", status: "active", cooldownDays: 0 },
   // Reminders & discovery

@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.0";
 
 import { phase2Block } from "../_shared/phase2Wallet.ts";
+import { notify } from "../_shared/notify.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -196,14 +197,17 @@ serve(async (req) => {
     // Send confirmation email
     const profile = gift.profiles as any;
     const emailType = isAddressComplete
-      ? "gift_confirmed_with_address"
-      : "gift_confirmed_need_address";
+      ? ("gift_confirmed_with_address" as const)
+      : ("gift_confirmed_need_address" as const);
 
-    await supabaseClient.functions.invoke("send-notification-email", {
-      body: {
+    if (profile?.email) {
+      await notify(supabaseClient, {
+        userId: user.id,
+        email: profile.email,
+        userName: profile.full_name,
         type: emailType,
-        recipientEmail: profile?.email,
-        userName: profile?.full_name,
+        entityKey: giftId,
+        prefs: {},
         data: {
           recipientName: recipient?.name,
           occasion: gift.occasion,
@@ -213,8 +217,8 @@ serve(async (req) => {
           confirmationLink: `${Deno.env.get("SUPABASE_URL")}/dashboard`,
           modifyLink: `${Deno.env.get("SUPABASE_URL")}/dashboard`,
         },
-      },
-    });
+      });
+    }
 
     return new Response(
       JSON.stringify({

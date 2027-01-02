@@ -6,9 +6,16 @@ const open = { prefs: {}, recentSameEntity: false, recentCountedEmail: false };
 
 Deno.test("transactional mail ignores preferences, cooldown and the cap", () => {
   assertEquals(
-    decide({ type: "gift_sent", prefs: { email_reminders: false, marketing_emails: false }, recentSameEntity: true, recentCountedEmail: true }),
+    decide({ type: "address_escalation", prefs: { email_reminders: false, marketing_emails: false }, recentSameEntity: true, recentCountedEmail: true }),
     { send: true },
   );
+});
+
+Deno.test("order emails send once per gift: a webhook replay is blocked, preferences still ignored", () => {
+  const prefs = { email_reminders: false, marketing_emails: false };
+  assertEquals(decide({ type: "gift_sent", prefs, recentSameEntity: false, recentCountedEmail: true }), { send: true });
+  assertEquals(decide({ type: "gift_sent", prefs, recentSameEntity: true, recentCountedEmail: false }), { send: false, reason: "duplicate" });
+  assertEquals(decide({ type: "gift_scheduled", prefs, recentSameEntity: true, recentCountedEmail: false }), { send: false, reason: "duplicate" });
 });
 
 Deno.test("reminders follow email_reminders and are not blocked by the cap", () => {
